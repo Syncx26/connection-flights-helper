@@ -4,226 +4,214 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Connecting Flights — How to Navigate</title>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg:           #06070a;
-      --surface:      rgba(13, 15, 20, 0.65);
-      --card:         rgba(19, 22, 29, 0.7);
-      --card-hi:      rgba(26, 30, 40, 0.85);
-      --border:       #1e2130;
-      --border-hi:    #2d3349;
-      --text:         #c9cdd8;
-      --text-hi:      #eceef3;
-      --muted:        #4a5068;
-      --dim:          #7a8199;
-      --blue:         #4f8ef7;
-      --blue-dim:     #2563eb;
-      --blue-glow:    rgba(79,142,247,0.14);
-      --blue-soft:    rgba(79,142,247,0.08);
-      --red:          #f05252;
-      --red-glow:     rgba(240,82,82,0.12);
-      --red-border:   rgba(240,82,82,0.28);
-      --amber:        #f0a23a;
-      --amber-glow:   rgba(240,162,58,0.10);
-      --amber-border: rgba(240,162,58,0.25);
-      --green:        #34d399;
-      --green-soft:   rgba(52,211,153,0.10);
-      --r-sm: 8px; --r-md: 14px; --r-lg: 20px;
+      --bg:           #e8eef7;
+      --surface:      #ffffff;
+      --card:         #f8fafc;
+      --card-hi:      #f1f5f9;
+      --border:       #e2e8f0;
+      --border-hi:    #cbd5e1;
+      --text:         #475569;
+      --text-hi:      #0f172a;
+      --muted:        #64748b;
+      --dim:          #94a3b8;
+      
+      --blue:         #1c2555;
+      --blue-dim:     #2b387c;
+      --blue-glow:    rgba(28, 37, 85, 0.15);
+      --blue-soft:    #eef2ff;
+      
+      --red:          #ef4444;
+      --red-glow:     rgba(239,68,68,0.08);
+      --red-border:   rgba(239,68,68,0.25);
+      
+      --amber:        #f59e0b;
+      --amber-glow:   rgba(245,158,11,0.08);
+      --amber-border: rgba(245,158,11,0.25);
+      
+      --green:        #10b981;
+      --green-soft:   rgba(16,185,129,0.12);
+      
+      --r-sm: 12px; 
+      --r-md: 20px; 
+      --r-lg: 28px;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: 'Outfit', -apple-system, sans-serif;
+      font-family: 'Inter', -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       -webkit-font-smoothing: antialiased;
-      background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(79,142,247,0.12) 0%, transparent 70%);
+      background-image: linear-gradient(180deg, #dce4f2 0%, #e8eef7 250px);
       background-attachment: fixed;
     }
-    .wrap { width: 100%; max-width: 680px; padding: 60px 24px 100px; }
+    .wrap { width: 100%; max-width: 680px; padding: 50px 24px 100px; }
 
-    /* ── Header ── */
     .app-eyebrow {
-      font-size: 11px; font-weight: 600; letter-spacing: 1.6px;
-      text-transform: uppercase; color: var(--blue); margin-bottom: 10px;
+      font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--blue-dim); margin-bottom: 12px;
       display: flex; align-items: center; gap: 8px;
     }
-    .app-eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--blue); }
+    .app-eyebrow::before { content: ''; width: 22px; height: 2px; background: var(--blue-dim); border-radius: 2px; }
     .app-title {
-      font-size: 28px; font-weight: 600; letter-spacing: -0.6px;
-      color: var(--text-hi); line-height: 1.2; margin-bottom: 8px;
+      font-size: 36px; font-weight: 800; letter-spacing: -1px;
+      color: var(--blue); line-height: 1.15; margin-bottom: 12px;
     }
-    .app-sub { font-size: 13.5px; color: var(--muted); line-height: 1.6; margin-bottom: 40px; }
+    .app-sub { font-size: 16px; color: var(--muted); line-height: 1.6; margin-bottom: 40px; font-weight: 500; }
 
-    /* ── Step Bar ── */
     .step-bar { display: flex; align-items: center; margin-bottom: 30px; }
-    .step-item { display: flex; align-items: center; gap: 8px; flex: 1; }
+    .step-item { display: flex; align-items: center; gap: 10px; flex: 1; }
     .step-item:last-child { flex: 0; }
     .step-circle {
-      width: 24px; height: 24px; border-radius: 50%;
-      border: 1.5px solid var(--border-hi); display: flex; align-items: center;
-      justify-content: center; font-size: 11px; font-weight: 600;
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--border-hi); display: flex; align-items: center;
+      justify-content: center; font-size: 13px; font-weight: 700;
       color: var(--muted); flex-shrink: 0; transition: all 0.3s; background: var(--surface);
     }
-    .step-circle.active { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 12px var(--blue-glow); }
-    .step-circle.done { border-color: var(--green); color: var(--green); background: var(--green-soft); }
-    .step-line { flex: 1; height: 1px; background: var(--border); margin: 0 8px; transition: background 0.3s; }
-    .step-line.active { background: var(--blue-dim); }
-    .step-label { font-size: 11px; font-weight: 500; color: var(--muted); white-space: nowrap; transition: color 0.3s; }
-    .step-label.active { color: var(--text-hi); }
+    .step-circle.active { border-color: var(--blue); color: #fff; background: var(--blue); box-shadow: 0 4px 12px var(--blue-glow); }
+    .step-circle.done { border-color: var(--blue); color: var(--blue); background: var(--surface); }
+    .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 12px; transition: background 0.3s; }
+    .step-line.active { background: var(--blue); }
+    .step-label { font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; transition: color 0.3s; }
+    .step-label.active { color: var(--blue); }
 
-    /* ── Views ── */
     .view { display: none; }
     .view.active { display: block; animation: fadeUp 0.38s cubic-bezier(0.16,1,0.3,1); }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* ── DB Status Pill ── */
     .db-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 11px; color: var(--muted); padding: 4px 10px;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 600; color: var(--muted); padding: 8px 16px;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; margin-bottom: 18px;
+      border-radius: 30px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(15,23,42,0.03);
     }
-    .db-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
-    .db-dot.live { background: var(--green); box-shadow: 0 0 5px rgba(52,211,153,0.5); }
+    .db-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+    .db-dot.live { background: var(--green); box-shadow: 0 0 6px rgba(16,185,129,0.5); }
     .db-dot.loading { background: var(--amber); animation: blink 1s infinite; }
     @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
 
-    /* ── Route Builder ── */
     .route-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r-lg); padding: 6px 0; position: relative;
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: var(--surface); border: 1px solid var(--surface);
+      border-radius: var(--r-lg); padding: 12px 0; position: relative;
+      box-shadow: 0 12px 36px rgba(15,23,42,0.05), 0 1px 3px rgba(15,23,42,0.02);
     }
     .route-card::before {
-      content: ''; position: absolute; left: 43px; top: 54px; bottom: 54px;
-      width: 1px; background: linear-gradient(to bottom, transparent, var(--border-hi), transparent);
+      content: ''; position: absolute; left: 47px; top: 60px; bottom: 65px;
+      width: 0; border-left: 2px dashed var(--border-hi);
       z-index: 1;
     }
-    .stop { display: flex; align-items: flex-start; gap: 18px; padding: 20px 26px; position: relative; z-index: 2; }
+    .stop { display: flex; align-items: flex-start; gap: 20px; padding: 22px 30px; position: relative; z-index: 2; }
+    .stop:focus-within { z-index: 99; }
     .stop-dot {
-      width: 16px; height: 16px; border-radius: 50%; background: var(--surface);
-      border: 2.5px solid var(--border-hi); flex-shrink: 0; margin-top: 17px;
+      width: 18px; height: 18px; border-radius: 50%; background: var(--surface);
+      border: 3px solid var(--border-hi); flex-shrink: 0; margin-top: 19px;
       transition: all 0.25s; z-index: 3; position: relative;
     }
-    .stop:focus-within .stop-dot { border-color: var(--blue); background: var(--blue); box-shadow: 0 0 0 4px var(--blue-glow); }
+    .stop:focus-within .stop-dot { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 4px var(--blue-glow); }
     .stop-body { flex: 1; min-width: 0; }
-    .stop-lbl { font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 9px; display: flex; align-items: center; gap: 6px; }
+    .stop-lbl { font-size: 13px; font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 
-    /* ── Dropdown ── */
     .dd-wrap { position: relative; }
     .dd-input {
-      width: 100%; background: var(--card); border: 1.5px solid var(--border);
-      border-radius: var(--r-sm); color: var(--text-hi); padding: 14px 16px;
-      font-size: 15px; font-family: 'Inter', sans-serif; outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-      caret-color: var(--blue);
+      width: 100%; background: var(--card); border: 2px solid transparent;
+      border-radius: var(--r-sm); color: var(--text-hi); padding: 16px 18px;
+      font-size: 17px; font-family: 'Inter', sans-serif; font-weight: 700; outline: none;
+      transition: all 0.2s; caret-color: var(--blue);
     }
-    .dd-input::placeholder { color: #333844; }
-    .dd-input:focus { border-color: var(--blue); background: var(--card-hi); box-shadow: 0 0 0 3px var(--blue-glow); }
+    .dd-input::placeholder { color: var(--dim); font-weight: 600; }
+    .dd-input:focus { border-color: var(--blue); background: #fff; box-shadow: 0 4px 16px var(--blue-glow); }
 
-    /* ── Dropdown List — FIXED: bigger, better contrast ── */
     .dd-list {
       position: absolute; top: calc(100% + 8px); left: 0; right: 0;
-      background: #1a1e28;
-      border: 1.5px solid #2d3349;
+      background: #ffffff;
+      border: 1px solid var(--border);
       border-radius: var(--r-md);
-      max-height: 300px;  /* bigger list */
+      max-height: 340px;
       overflow-y: auto; z-index: 9999;
-      box-shadow: 0 28px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.03);
+      box-shadow: 0 24px 48px rgba(15,23,42,0.12), 0 0 0 1px rgba(15,23,42,0.02);
       display: none;
     }
     .dd-list.open { display: block; }
     .dd-item {
-      padding: 13px 18px; cursor: pointer;
+      padding: 18px 22px; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #1e2130; transition: background 0.12s;
+      border-bottom: 1px solid var(--border); transition: background 0.12s;
     }
     .dd-item:last-child { border-bottom: none; }
-    .dd-item:hover { background: #222636; }
-    .dd-item:active { background: #283050; }
-    .dd-item-left { display: flex; flex-direction: column; gap: 3px; }
-    .dd-iata { font-size: 14px; font-weight: 700; color: #ffffff; letter-spacing: 0.3px; }
-    .dd-name { font-size: 12px; color: #6b7591; line-height: 1.3; }
-    .dd-flag { font-size: 20px; opacity: 0.9; flex-shrink: 0; margin-left: 10px; }
-    .dd-no-res { padding: 28px 18px; color: #4a5068; font-size: 13px; text-align: center; }
+    .dd-item:hover { background: var(--card-hi); }
+    .dd-item:active { background: var(--border); }
+    .dd-item-left { display: flex; flex-direction: column; gap: 4px; }
+    .dd-iata { font-size: 17px; font-weight: 800; color: var(--text-hi); letter-spacing: 0.2px; }
+    .dd-name { font-size: 14px; color: var(--muted); font-weight: 600; }
+    .dd-flag { font-size: 24px; flex-shrink: 0; margin-left: 14px; }
+    .dd-no-res { padding: 34px 20px; color: var(--muted); font-size: 15px; font-weight: 600; text-align: center; }
 
-    /* Scrollbar in list */
-    .dd-list::-webkit-scrollbar { width: 5px; }
+    .dd-list::-webkit-scrollbar { width: 6px; }
     .dd-list::-webkit-scrollbar-track { background: transparent; }
-    .dd-list::-webkit-scrollbar-thumb { background: #2d3349; border-radius: 3px; }
+    .dd-list::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 4px; }
 
-    /* Icons */
-    .i-sm { width: 14px; height: 14px; margin-bottom: -2px; }
-    .i-md { width: 18px; height: 18px; }
-    .lucide { stroke-width: 2.2; flex-shrink: 0; }
-
-    /* ── Selected tag ── */
-    .dd-tag { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 11.5px; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
-    .dd-tag.india { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
-    .dd-tag.intl { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(79,142,247,0.2); }
+    .dd-tag { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13.5px; padding: 6px 16px; border-radius: 20px; font-weight: 700; }
+    .dd-tag.india { background: var(--green-soft); color: #059669; }
+    .dd-tag.intl { background: var(--blue-soft); color: var(--blue-dim); }
     .dd-tag.none { display: none; }
 
-    /* ── Manual fallback ── */
-    .manual-fallback { margin-top: 10px; padding: 14px 16px; background: var(--card); border: 1px dashed var(--border-hi); border-radius: var(--r-sm); display: none; }
+    .manual-fallback { margin-top: 14px; padding: 20px 22px; background: var(--card); border: 2px dashed var(--border-hi); border-radius: var(--r-sm); display: none; }
     .manual-fallback.show { display: block; }
-    .manual-fallback p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .manual-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .manual-code { background: var(--surface); border: 1px solid var(--border-hi); border-radius: 6px; color: var(--text-hi); padding: 9px 12px; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; width: 80px; text-transform: uppercase; letter-spacing: 1px; transition: border-color 0.2s; }
+    .manual-fallback p { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+    .manual-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .manual-code { background: #fff; border: 2px solid var(--border); border-radius: 8px; color: var(--text-hi); padding: 14px 16px; font-size: 17px; font-weight: 800; font-family: 'Inter', sans-serif; outline: none; width: 90px; text-transform: uppercase; letter-spacing: 1px; transition: border-color 0.2s; }
     .manual-code:focus { border-color: var(--blue); }
-    .mtoggle { display: flex; background: var(--surface); border: 1px solid var(--border-hi); border-radius: 6px; overflow: hidden; }
-    .mtoggle button { background: transparent; border: none; padding: 9px 13px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; color: var(--muted); transition: all 0.2s; }
-    .mtoggle button.on { background: var(--border-hi); color: var(--text-hi); }
-    .manual-ok { background: var(--blue); color: #fff; border: none; padding: 9px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity 0.2s; }
-    .manual-ok:hover { opacity: 0.85; }
+    .mtoggle { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; padding: 4px; }
+    .mtoggle button { background: transparent; border: none; padding: 12px 18px; font-size: 14.5px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; color: var(--muted); transition: all 0.2s; border-radius: 6px; }
+    .mtoggle button.on { background: #fff; color: var(--blue); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .manual-ok { background: var(--blue); color: #fff; border: none; padding: 14px 22px; border-radius: 8px; font-size: 15px; font-weight: 800; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+    .manual-ok:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 16px var(--blue-glow); }
 
-    /* ── Buttons ── */
-    .btn-row { margin-top: 26px; display: flex; justify-content: space-between; align-items: center; }
-    .btn-pri { background: var(--text-hi); color: var(--bg); border: none; padding: 13px 24px; border-radius: var(--r-sm); font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity 0.2s, transform 0.15s; display: inline-flex; align-items: center; gap: 7px; }
-    .btn-pri:hover { opacity: 0.9; transform: translateY(-1px); }
-    .btn-sec { background: transparent; color: var(--dim); border: 1px solid var(--border-hi); padding: 11px 18px; border-radius: var(--r-sm); font-size: 13.5px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; }
-    .btn-sec:hover { color: var(--text-hi); background: var(--surface); }
+    .btn-row { margin-top: 36px; display: flex; justify-content: space-between; align-items: center; width: 100%; }
+    .btn-pri { background: var(--blue); color: #fff; border: none; padding: 18px 40px; border-radius: 40px; font-size: 16.5px; font-weight: 800; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px var(--blue-glow); margin-left: auto; }
+    .btn-pri:hover { transform: translateY(-2px); box-shadow: 0 12px 32px var(--blue-glow); }
+    .btn-sec { background: #fff; color: var(--text-hi); border: 2px solid var(--border); padding: 16px 28px; border-radius: 40px; font-size: 15.5px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+    .btn-sec:hover { background: var(--card-hi); border-color: var(--border-hi); }
 
-    /* ── Type Pick Cards ── */
-    .type-grid { display: flex; flex-direction: column; gap: 12px; }
-    .type-pick { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 22px 24px; cursor: pointer; transition: all 0.25s; display: flex; align-items: flex-start; gap: 18px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-    .type-pick:hover { background: var(--card); border-color: var(--border-hi); transform: translateY(-2px); box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
-    .tp-icon { display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+    .type-grid { display: flex; flex-direction: column; gap: 18px; }
+    .type-pick { background: var(--surface); border: 2px solid transparent; border-radius: var(--r-lg); padding: 30px 32px; cursor: pointer; transition: all 0.25s; display: flex; align-items: flex-start; gap: 24px; box-shadow: 0 12px 30px rgba(15,23,42,0.04); }
+    .type-pick:hover { border-color: var(--blue); transform: translateY(-3px); box-shadow: 0 20px 40px rgba(15,23,42,0.08); }
+    .tp-icon { font-size: 36px; flex-shrink: 0; margin-top: -2px; }
     .tp-body { flex: 1; }
-    .tp-body h3 { font-size: 15.5px; font-weight: 600; color: var(--text-hi); margin-bottom: 7px; letter-spacing: -0.2px; }
-    .tp-body p { font-size: 13.5px; color: var(--dim); line-height: 1.65; }
-    .tp-arrow { color: var(--muted); font-size: 20px; margin-top: 2px; flex-shrink: 0; transition: transform 0.2s; }
-    .type-pick:hover .tp-arrow { transform: translateX(4px); color: var(--text-hi); }
+    .tp-body h3 { font-size: 19px; font-weight: 800; color: var(--blue); margin-bottom: 10px; letter-spacing: -0.3px; }
+    .tp-body p { font-size: 15.5px; color: var(--muted); line-height: 1.65; font-weight: 500; }
+    .tp-arrow { color: var(--blue); font-size: 26px; margin-top: 6px; flex-shrink: 0; transition: transform 0.2s; font-weight: 800; }
+    .type-pick:hover .tp-arrow { transform: translateX(6px); }
 
-    /* ── Results ── */
-    .res-route { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-    .res-iata { font-size: 22px; font-weight: 700; color: var(--text-hi); letter-spacing: -0.3px; }
-    .res-arrow { font-size: 16px; color: var(--muted); }
-    .res-badge { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; padding: 4px 11px; border-radius: 20px; background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(79,142,247,0.2); margin-left: 4px; text-transform: uppercase; }
-    .res-cities { font-size: 12px; color: var(--muted); margin-bottom: 26px; display: block; }
-    .res-sep { height: 1px; background: linear-gradient(to right, var(--border-hi), transparent); margin-bottom: 22px; }
-    .res-stack { display: flex; flex-direction: column; gap: 10px; }
-    .res-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px 20px; display: flex; gap: 16px; transition: border-color 0.2s; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-    .res-box:hover { border-color: var(--border-hi); }
-    .res-box.danger { background: linear-gradient(135deg, var(--red-glow), transparent); border-color: var(--red-border); border-left: 3px solid var(--red); }
-    .res-box.warning { background: linear-gradient(135deg, var(--amber-glow), transparent); border-color: var(--amber-border); border-left: 3px solid var(--amber); }
-    .res-ico { display: flex; align-items: flex-start; margin-top: 2px; font-size: 20px; line-height: 1.3; flex-shrink: 0; }
-    .res-body h4 { font-size: 14.5px; font-weight: 600; color: var(--text-hi); margin-bottom: 6px; }
-    .res-body h4.dt { color: #fc8181; }
-    .res-body h4.wt { color: #fbbf24; }
-    .res-body p { font-size: 13.5px; color: var(--dim); line-height: 1.7; }
-    .res-body p.dp { color: #fca5a5; }
-    .res-body p.wp { color: #fde68a; }
+    .res-route { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .res-iata { font-size: 32px; font-weight: 900; color: var(--blue); letter-spacing: -0.5px; }
+    .res-arrow { font-size: 20px; color: var(--dim); font-weight: 800; }
+    .res-badge { font-size: 14px; font-weight: 800; letter-spacing: 0.5px; padding: 6px 16px; border-radius: 20px; background: var(--blue-soft); color: var(--blue-dim); margin-left: 8px; text-transform: uppercase; }
+    .res-cities { font-size: 16px; color: var(--muted); font-weight: 600; margin-bottom: 34px; display: block; }
+    .res-sep { height: 2px; border-top: 2px dashed var(--border-hi); margin-bottom: 30px; }
+    .res-stack { display: flex; flex-direction: column; gap: 18px; }
+    .res-box { background: var(--surface); border: 2px solid transparent; border-radius: var(--r-lg); padding: 26px 30px; display: flex; gap: 20px; transition: all 0.2s; box-shadow: 0 10px 30px rgba(15,23,42,0.04); }
+    .res-box:hover { box-shadow: 0 16px 40px rgba(15,23,42,0.08); transform: translateY(-2px); }
+    .res-box.danger { background: #fff5f5; border-color: var(--red-border); border-left: 5px solid var(--red); }
+    .res-box.warning { background: #fffbf0; border-color: var(--amber-border); border-left: 5px solid var(--amber); }
+    .res-ico { font-size: 28px; line-height: 1.2; flex-shrink: 0; margin-top: 2px; }
+    .res-body h4 { font-size: 18px; font-weight: 800; color: var(--text-hi); margin-bottom: 10px; letter-spacing: -0.2px; }
+    .res-body h4.dt { color: #b91c1c; }
+    .res-body h4.wt { color: #b45309; }
+    .res-body p { font-size: 15.5px; color: var(--text); line-height: 1.65; font-weight: 500; }
+    .res-body p.dp { color: #991b1b; }
+    .res-body p.wp { color: #92400e; }
 
-    /* ── Footer ── */
-    .app-footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .footer-note { font-size: 11px; color: var(--muted); font-style: italic; }
-    .footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border-hi); }
+    .app-footer { margin-top: 60px; padding-top: 30px; border-top: 2px dashed var(--border-hi); display: flex; justify-content: space-between; align-items: center; }
+    .footer-note { font-size: 14px; font-weight: 600; color: var(--muted); }
+    .footer-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); }
+
   </style>
 </head>
 <body>
@@ -251,7 +239,7 @@
       <div class="stop">
         <div class="stop-dot"></div>
         <div class="stop-body">
-          <div class="stop-lbl"><i data-lucide="plane-takeoff" class="i-md"></i> Origin</div>
+          <div class="stop-lbl">🛫 Origin</div>
           <div class="dd-wrap">
             <input class="dd-input" id="orig-in" placeholder="City or airport code…" autocomplete="off"
               oninput="filterDd('orig')" onfocus="openDd('orig')" onblur="closeDd('orig')">
@@ -276,7 +264,7 @@
       <div class="stop">
         <div class="stop-dot"></div>
         <div class="stop-body">
-          <div class="stop-lbl"><i data-lucide="refresh-cw" class="i-md"></i> Transit / Connection</div>
+          <div class="stop-lbl">🔄 Transit / Connection</div>
           <div class="dd-wrap">
             <input class="dd-input" id="trans-in" placeholder="City or airport code…" autocomplete="off"
               oninput="filterDd('trans')" onfocus="openDd('trans')" onblur="closeDd('trans')">
@@ -301,7 +289,7 @@
       <div class="stop">
         <div class="stop-dot"></div>
         <div class="stop-body">
-          <div class="stop-lbl"><i data-lucide="plane-landing" class="i-md"></i> Final Destination</div>
+          <div class="stop-lbl">🛬 Final Destination</div>
           <div class="dd-wrap">
             <input class="dd-input" id="dest-in" placeholder="City or airport code…" autocomplete="off"
               oninput="filterDd('dest')" onfocus="openDd('dest')" onblur="closeDd('dest')">
@@ -333,7 +321,7 @@
   <div id="v2" class="view">
     <div class="type-grid">
       <div class="type-pick" onclick="goResults('legit')">
-        <div class="tp-icon" style="color:var(--green)"><i data-lucide="check-circle-2"></i></div>
+        <div class="tp-icon">✅</div>
         <div class="tp-body">
           <h3>Standard / Protected Connection</h3>
           <p>The passenger searched only their final origin and destination — the airline or booking portal automatically proposed this connection. All flights share one booking reference (PNR). The airline is responsible.</p>
@@ -341,7 +329,7 @@
         <div class="tp-arrow">›</div>
       </div>
       <div class="type-pick" onclick="goResults('forced')">
-        <div class="tp-icon" style="color:var(--amber)"><i data-lucide="shield-alert"></i></div>
+        <div class="tp-icon">⚠️</div>
         <div class="tp-body">
           <h3>Self-Built / Unprotected Connection</h3>
           <p>The passenger manually entered each leg using "Multi-City" search, or holds completely separate tickets from different purchases. The passenger bears all risk of misconnection.</p>
@@ -571,7 +559,7 @@ function setDbStatus(state, txt) {
   const el = document.getElementById('db-status');
   if (el) el.innerHTML = `<div class="db-dot ${state}"></div>${txt}`;
 }
-document.addEventListener('DOMContentLoaded', () => { loadLive(); lucide.createIcons(); });
+document.addEventListener('DOMContentLoaded', loadLive);
 
 /* ── Dropdown ── */
 function filterDd(id) {
@@ -603,10 +591,9 @@ function filterDd(id) {
         <span class="dd-iata">${a.iata} — ${a.city}</span>
         <span class="dd-name">${a.name}</span>
       </div>
-      <span class="dd-flag"><i data-lucide="${a.country==='IN'?'map-pin':'globe'}" class="i-sm"></i></span>
+      <span class="dd-flag">${a.country==='IN'?'🇮🇳':'🌐'}</span>
     </div>`).join('');
   list.classList.add('open');
-  lucide.createIcons();
 }
 
 function pick(id, iata) {
@@ -615,11 +602,10 @@ function pick(id, iata) {
   document.getElementById(`${id}-in`).value = `${a.iata} — ${a.city}`;
   const tag = document.getElementById(`${id}-tag`);
   tag.className = `dd-tag ${isIN(a)?'india':'intl'}`;
-  tag.innerHTML = isIN(a) ? '<i data-lucide="map-pin" class="i-sm"></i> India — Domestic' : `<i data-lucide="globe" class="i-sm"></i> International — ${a.country}`;
+  tag.innerHTML = isIN(a) ? '🇮🇳 India — Domestic' : `🌐 International — ${a.country}`;
   document.getElementById(`${id}-list`).classList.remove('open');
   const fb = document.getElementById(`${id}-fallback`);
   if (fb) fb.classList.remove('show');
-  lucide.createIcons();
 }
 
 function openDd(id) { if (blurT[id]) clearTimeout(blurT[id]); filterDd(id); }
@@ -643,10 +629,9 @@ function confirmManual(id) {
   document.getElementById(`${id}-in`).value = `${iata} (manual)`;
   const tag = document.getElementById(`${id}-tag`);
   tag.className = `dd-tag ${country==='IN'?'india':'intl'}`;
-  tag.innerHTML = country==='IN' ? '<i data-lucide="map-pin" class="i-sm"></i> India — Domestic (manual)' : '<i data-lucide="globe" class="i-sm"></i> International (manual)';
+  tag.innerHTML = country==='IN' ? '🇮🇳 India — Domestic (manual)' : '🌐 International (manual)';
   document.getElementById(`${id}-list`).classList.remove('open');
   document.getElementById(`${id}-fallback`).classList.remove('show');
-  lucide.createIcons();
 }
 
 /* ── Navigation ── */
@@ -712,58 +697,58 @@ function goResults(type) {
   // ── FORCED ──
   if (type==='forced') {
     body.innerHTML =
-      b('danger','shield-alert','No Connection Protection',
+      b('danger','🔴','No Connection Protection',
         `This journey is <strong>unprotected</strong>. The airline has no obligation to hold the onward flight or assist with delays.`,true) +
-      b('','luggage','Baggage Cannot Be Through-Checked',
+      b('','🧳','Baggage Cannot Be Through-Checked',
         `Bags are tagged only to <strong>${T.city} (${T.iata})</strong>. The passenger must collect them there, clear any border controls independently, and re-check from scratch for the flight to ${D.iata}.`) +
-      b('warning','triangle-alert','Staff Action',
+      b('warning','⚠️','Staff Action',
         `Inform the passenger: delays on Leg 1 will <strong>not trigger any automatic protection or refund</strong> on Leg 2.`,false,true);
-    go('v3',3); setTimeout(() => lucide.createIcons(), 10); return;
+    go('v3',3); return;
   }
 
   // ── D → D  (all domestic India) ──
   if (ct==='DD') {
     body.innerHTML =
-      b('','tag','Through Check-in — Active',
+      b('','🏷️','Through Check-in — Active',
         `Bags checked all the way to <strong>${D.city} (${D.iata})</strong>. Both boarding passes issued at ${O.iata}.`) +
-      b('','plane',`Transit — ${T.city} (${T.iata})`,
+      b('','✈️',`Transit — ${T.city} (${T.iata})`,
         `Passenger stays in the domestic terminal. <strong>No bag collection.</strong> Walk straight to the departure gate for ${D.iata}.`) +
-      b('','passport','No Immigration or Customs',
+      b('','🛂','No Immigration or Customs',
         `Purely domestic within India. No border formalities at any point.`);
   }
 
   // ── D → D → I  (domestic transit, then exits India — e.g. HYD→DEL→DXB) ──
   else if (ct==='DDI') {
     body.innerHTML =
-      b('','tag','Through Check-in — Active',
+      b('','🏷️','Through Check-in — Active',
         `Bags checked through to <strong>${D.city} (${D.iata})</strong>.`) +
-      b('','plane',`Transit — ${T.city} (${T.iata})`,
+      b('','✈️',`Transit — ${T.city} (${T.iata})`,
         `<strong>No bag collection needed</strong> at ${T.iata}. Move to the international departure zone.`) +
-      b('','passport','Immigration',
+      b('','🛂','Immigration',
         `Passenger clears outbound Indian immigration at <strong>${T.iata}</strong>. Confirm a valid visa for ${D.country}.`);
   }
 
   // ── D → I → I  (India origin, intl transit, intl destination — e.g. HYD→DXB→LHR) ──
   else if (ct==='DII') {
     body.innerHTML =
-      b('','tag','Through Check-in — Active',
+      b('','🏷️','Through Check-in — Active',
         `Bags tagged to <strong>${D.city} (${D.iata})</strong>, subject to interline agreement at ${T.iata}.`) +
-      b('','plane',`Transit — ${T.city} (${T.iata}) — Airside Only`,
+      b('','✈️',`Transit — ${T.city} (${T.iata}) — Airside Only`,
         `<strong>No bag collection at ${T.iata}.</strong> Passenger stays airside and changes planes. No Indian border procedures here.`) +
-      b('','passport','Immigration',
+      b('','🛂','Immigration',
         `Outbound Indian immigration cleared at ${O.iata} before departure. Confirm visas for <strong>${T.country}</strong> and <strong>${D.country}</strong>.`);
   }
 
   // ── I → D → D  (intl origin, INDIAN TRANSIT = first port of entry, domestic destination — e.g. DXB→BOM→DEL) ──
   else if (ct==='ID') {
     body.innerHTML =
-      b('','tag','Through Check-in — Active',
+      b('','🏷️','Through Check-in — Active',
         `Bags are officially tagged to <strong>${D.city} (${D.iata})</strong>. Boarding passes for both legs issued at ${O.iata}.`) +
-      b('danger','landmark',`Mandatory: Collect Bags & Clear Customs at ${T.city} (${T.iata})`,
+      b('danger','🏛️',`Mandatory: Collect Bags & Clear Customs at ${T.city} (${T.iata})`,
         `<strong>Indian Law — No Exceptions.</strong> ${T.iata} is the first port of entry into India. The passenger MUST collect their bag at the ${T.iata} carousel, clear Indian Customs with the bag, then drop it at the domestic re-check desk before boarding the flight to ${D.iata}.`,true) +
-      b('','passport',`Indian Immigration — ${T.city} (${T.iata})`,
+      b('','🛂',`Indian Immigration — ${T.city} (${T.iata})`,
         `Passport stamped at ${T.iata} inbound immigration before bag collection.`) +
-      b('warning','clock','Staff Alert — Time Critical',
+      b('warning','⏱️','Staff Alert — Time Critical',
         `Allow a <strong>minimum of 2–3 hours</strong> at ${T.iata}: land → immigration → carousel → customs → domestic re-check → gate. Non-negotiable at DEL, BOM, BLR.`,false,true);
   }
 
@@ -771,53 +756,52 @@ function goResults(type) {
   // Transit is AIRSIDE ONLY. Indian formalities happen on ARRIVAL at the final destination.
   else if (ct==='IID') {
     body.innerHTML =
-      b('','tag','Through Check-in — Active',
+      b('','🏷️','Through Check-in — Active',
         `Bags are tagged all the way to <strong>${D.city} (${D.iata})</strong>. Boarding passes for all legs issued at ${O.iata}.`) +
-      b('','plane',`Transit — ${T.city} (${T.iata}) — Airside Only`,
+      b('','✈️',`Transit — ${T.city} (${T.iata}) — Airside Only`,
         `<strong>${T.iata} is an international transit. No bag collection, no immigration, no customs here.</strong> The passenger stays airside at ${T.iata} and changes planes only. Check if the passport nationality requires an airside transit visa for ${T.country}.`) +
-      b('','passport',`Arrival at ${D.city} (${D.iata}) — First Entry into India`,
+      b('','🛂',`Arrival at ${D.city} (${D.iata}) — First Entry into India`,
         `Standard Indian inbound immigration and customs clearance happens <strong>on arrival at ${D.iata}</strong> as the journey's end. This is normal international arrival process — not an extraordinary connection step.`) +
-      b('warning','map-pin','India Arrival Note',
+      b('warning','🇮🇳','India Arrival Note',
         `Customs declaration at ${D.iata} is the standard arrival procedure for all international passengers landing in India. Bags are collected here as normal arrival — no special mid-trip re-check needed.`,false,true);
   }
 
   // ── I → I  (both legs international, transit may or may not be India) ──
   else if (ct==='II') {
     body.innerHTML =
-      b('','tag','Through Check-in — Active',
+      b('','🏷️','Through Check-in — Active',
         `Bags checked through to <strong>${D.city} (${D.iata})</strong>.`) +
-      b('','plane',`Transit — ${T.city} (${T.iata})`,
+      b('','✈️',`Transit — ${T.city} (${T.iata})`,
         tIN
           ? `Transit is via an <strong>Indian airport airside zone.</strong> The passenger does not need to collect bags if they remain airside and do not formally enter India. Check transit visa requirements carefully.`
           : `<strong>No bag collection needed.</strong> The passenger stays airside at ${T.iata} and bags transfer automatically.`) +
-      b('','passport','Immigration & Customs',
+      b('','🛂','Immigration & Customs',
         `If remaining <strong>airside</strong> at ${T.iata}, no immigration or customs required. Check airside transit visa requirements for this passport nationality in ${T.country}.`);
   }
 
   // ── I → D → I  (enters India at transit, then exits — e.g. DXB→DEL→SIN) ──
   else if (ct==='IDI') {
     body.innerHTML =
-      b('','tag','Through Check-in',
+      b('','🏷️','Through Check-in',
         `Bags may only be tagged to <strong>${T.iata}</strong>, not through to ${D.iata}. Verify at the check-in counter.`) +
-      b('danger','landmark',`Entering India at ${T.city} (${T.iata})`,
+      b('danger','🏛️',`Entering India at ${T.city} (${T.iata})`,
         `<strong>Passenger formally enters India at ${T.iata}.</strong> Must clear Indian inbound immigration, collect bags, and clear customs. Will then re-check bags for the onward flight to ${D.iata}.`,true) +
-      b('','passport','Outbound Immigration',
+      b('','🛂','Outbound Immigration',
         `After transit formalities, passenger clears outbound Indian immigration at ${T.iata} before boarding to ${D.iata}. Confirm valid visa for ${D.country}.`);
   }
 
   // ── D → I → D  (rare: exits India, intl transit, returns to India) ──
   else if (ct==='DID') {
     body.innerHTML =
-      b('warning','triangle-alert','Unusual Routing — Handle Carefully',
+      b('warning','⚠️','Unusual Routing — Handle Carefully',
         `This journey exits India, transits internationally at ${T.iata}, then re-enters India at ${D.iata}. This is uncommon and requires thorough verification.`,false,true) +
-      b('','passport','Immigration',
+      b('','🛂','Immigration',
         `Outbound Indian immigration at origin, possible transit visa for ${T.country}, and inbound Indian immigration at ${D.iata}.`) +
-      b('','luggage','Baggage',
+      b('','🧳','Baggage',
         `Through-check eligibility depends on interline agreements at ${T.iata}. Confirm eligibility at the check-in counter.`);
   }
 
   go('v3',3);
-  setTimeout(() => lucide.createIcons(), 10);
 }
 
 /* ── Box renderer ── */
@@ -826,7 +810,7 @@ function b(style, ico, title, text, danger=false, warn=false) {
   const hc  = danger?'dt':warn?'wt':'';
   const pc  = danger?'dp':warn?'wp':'';
   return `<div class="${cls}">
-    <div class="res-ico"><i data-lucide="${ico}" class="i-md"></i></div>
+    <div class="res-ico">${ico}</div>
     <div class="res-body"><h4 class="${hc}">${title}</h4><p class="${pc}">${text}</p></div>
   </div>`;
 }
