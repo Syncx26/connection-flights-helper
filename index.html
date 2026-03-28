@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Connecting Flights — How to Navigate</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
       --bg:           #06070a;
-      --surface:      #0d0f14;
-      --card:         #13161d;
-      --card-hi:      #1a1e28;
+      --surface:      rgba(13, 15, 20, 0.65);
+      --card:         rgba(19, 22, 29, 0.7);
+      --card-hi:      rgba(26, 30, 40, 0.85);
       --border:       #1e2130;
       --border-hi:    #2d3349;
       --text:         #c9cdd8;
@@ -34,14 +35,14 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: 'Inter', -apple-system, sans-serif;
+      font-family: 'Outfit', -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       -webkit-font-smoothing: antialiased;
-      background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(79,142,247,0.06) 0%, transparent 70%);
+      background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(79,142,247,0.12) 0%, transparent 70%);
       background-attachment: fixed;
     }
     .wrap { width: 100%; max-width: 680px; padding: 60px 24px 100px; }
@@ -97,6 +98,7 @@
     .route-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--r-lg); padding: 6px 0; position: relative;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     }
     .route-card::before {
       content: ''; position: absolute; left: 43px; top: 54px; bottom: 54px;
@@ -156,6 +158,11 @@
     .dd-list::-webkit-scrollbar-track { background: transparent; }
     .dd-list::-webkit-scrollbar-thumb { background: #2d3349; border-radius: 3px; }
 
+    /* Icons */
+    .i-sm { width: 14px; height: 14px; margin-bottom: -2px; }
+    .i-md { width: 18px; height: 18px; }
+    .lucide { stroke-width: 2.2; flex-shrink: 0; }
+
     /* ── Selected tag ── */
     .dd-tag { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 11.5px; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
     .dd-tag.india { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
@@ -184,9 +191,9 @@
 
     /* ── Type Pick Cards ── */
     .type-grid { display: flex; flex-direction: column; gap: 12px; }
-    .type-pick { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 22px 24px; cursor: pointer; transition: all 0.25s; display: flex; align-items: flex-start; gap: 18px; }
+    .type-pick { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 22px 24px; cursor: pointer; transition: all 0.25s; display: flex; align-items: flex-start; gap: 18px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
     .type-pick:hover { background: var(--card); border-color: var(--border-hi); transform: translateY(-2px); box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
-    .tp-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+    .tp-icon { display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; margin-top: 2px; }
     .tp-body { flex: 1; }
     .tp-body h3 { font-size: 15.5px; font-weight: 600; color: var(--text-hi); margin-bottom: 7px; letter-spacing: -0.2px; }
     .tp-body p { font-size: 13.5px; color: var(--dim); line-height: 1.65; }
@@ -201,11 +208,11 @@
     .res-cities { font-size: 12px; color: var(--muted); margin-bottom: 26px; display: block; }
     .res-sep { height: 1px; background: linear-gradient(to right, var(--border-hi), transparent); margin-bottom: 22px; }
     .res-stack { display: flex; flex-direction: column; gap: 10px; }
-    .res-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px 20px; display: flex; gap: 16px; transition: border-color 0.2s; }
+    .res-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px 20px; display: flex; gap: 16px; transition: border-color 0.2s; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
     .res-box:hover { border-color: var(--border-hi); }
     .res-box.danger { background: linear-gradient(135deg, var(--red-glow), transparent); border-color: var(--red-border); border-left: 3px solid var(--red); }
     .res-box.warning { background: linear-gradient(135deg, var(--amber-glow), transparent); border-color: var(--amber-border); border-left: 3px solid var(--amber); }
-    .res-ico { font-size: 20px; line-height: 1.3; flex-shrink: 0; margin-top: 1px; }
+    .res-ico { display: flex; align-items: flex-start; margin-top: 2px; font-size: 20px; line-height: 1.3; flex-shrink: 0; }
     .res-body h4 { font-size: 14.5px; font-weight: 600; color: var(--text-hi); margin-bottom: 6px; }
     .res-body h4.dt { color: #fc8181; }
     .res-body h4.wt { color: #fbbf24; }
@@ -244,7 +251,7 @@
       <div class="stop">
         <div class="stop-dot"></div>
         <div class="stop-body">
-          <div class="stop-lbl">🛫 Origin</div>
+          <div class="stop-lbl"><i data-lucide="plane-takeoff" class="i-md"></i> Origin</div>
           <div class="dd-wrap">
             <input class="dd-input" id="orig-in" placeholder="City or airport code…" autocomplete="off"
               oninput="filterDd('orig')" onfocus="openDd('orig')" onblur="closeDd('orig')">
@@ -269,7 +276,7 @@
       <div class="stop">
         <div class="stop-dot"></div>
         <div class="stop-body">
-          <div class="stop-lbl">🔄 Transit / Connection</div>
+          <div class="stop-lbl"><i data-lucide="refresh-cw" class="i-md"></i> Transit / Connection</div>
           <div class="dd-wrap">
             <input class="dd-input" id="trans-in" placeholder="City or airport code…" autocomplete="off"
               oninput="filterDd('trans')" onfocus="openDd('trans')" onblur="closeDd('trans')">
@@ -294,7 +301,7 @@
       <div class="stop">
         <div class="stop-dot"></div>
         <div class="stop-body">
-          <div class="stop-lbl">🛬 Final Destination</div>
+          <div class="stop-lbl"><i data-lucide="plane-landing" class="i-md"></i> Final Destination</div>
           <div class="dd-wrap">
             <input class="dd-input" id="dest-in" placeholder="City or airport code…" autocomplete="off"
               oninput="filterDd('dest')" onfocus="openDd('dest')" onblur="closeDd('dest')">
@@ -326,7 +333,7 @@
   <div id="v2" class="view">
     <div class="type-grid">
       <div class="type-pick" onclick="goResults('legit')">
-        <div class="tp-icon">✅</div>
+        <div class="tp-icon" style="color:var(--green)"><i data-lucide="check-circle-2"></i></div>
         <div class="tp-body">
           <h3>Standard / Protected Connection</h3>
           <p>The passenger searched only their final origin and destination — the airline or booking portal automatically proposed this connection. All flights share one booking reference (PNR). The airline is responsible.</p>
@@ -334,7 +341,7 @@
         <div class="tp-arrow">›</div>
       </div>
       <div class="type-pick" onclick="goResults('forced')">
-        <div class="tp-icon">⚠️</div>
+        <div class="tp-icon" style="color:var(--amber)"><i data-lucide="shield-alert"></i></div>
         <div class="tp-body">
           <h3>Self-Built / Unprotected Connection</h3>
           <p>The passenger manually entered each leg using "Multi-City" search, or holds completely separate tickets from different purchases. The passenger bears all risk of misconnection.</p>
@@ -564,7 +571,7 @@ function setDbStatus(state, txt) {
   const el = document.getElementById('db-status');
   if (el) el.innerHTML = `<div class="db-dot ${state}"></div>${txt}`;
 }
-document.addEventListener('DOMContentLoaded', loadLive);
+document.addEventListener('DOMContentLoaded', () => { loadLive(); lucide.createIcons(); });
 
 /* ── Dropdown ── */
 function filterDd(id) {
@@ -596,9 +603,10 @@ function filterDd(id) {
         <span class="dd-iata">${a.iata} — ${a.city}</span>
         <span class="dd-name">${a.name}</span>
       </div>
-      <span class="dd-flag">${a.country==='IN'?'🇮🇳':'🌐'}</span>
+      <span class="dd-flag"><i data-lucide="${a.country==='IN'?'map-pin':'globe'}" class="i-sm"></i></span>
     </div>`).join('');
   list.classList.add('open');
+  lucide.createIcons();
 }
 
 function pick(id, iata) {
@@ -607,10 +615,11 @@ function pick(id, iata) {
   document.getElementById(`${id}-in`).value = `${a.iata} — ${a.city}`;
   const tag = document.getElementById(`${id}-tag`);
   tag.className = `dd-tag ${isIN(a)?'india':'intl'}`;
-  tag.innerHTML = isIN(a) ? '🇮🇳 India — Domestic' : `🌐 International — ${a.country}`;
+  tag.innerHTML = isIN(a) ? '<i data-lucide="map-pin" class="i-sm"></i> India — Domestic' : `<i data-lucide="globe" class="i-sm"></i> International — ${a.country}`;
   document.getElementById(`${id}-list`).classList.remove('open');
   const fb = document.getElementById(`${id}-fallback`);
   if (fb) fb.classList.remove('show');
+  lucide.createIcons();
 }
 
 function openDd(id) { if (blurT[id]) clearTimeout(blurT[id]); filterDd(id); }
@@ -634,9 +643,10 @@ function confirmManual(id) {
   document.getElementById(`${id}-in`).value = `${iata} (manual)`;
   const tag = document.getElementById(`${id}-tag`);
   tag.className = `dd-tag ${country==='IN'?'india':'intl'}`;
-  tag.innerHTML = country==='IN' ? '🇮🇳 India — Domestic (manual)' : '🌐 International (manual)';
+  tag.innerHTML = country==='IN' ? '<i data-lucide="map-pin" class="i-sm"></i> India — Domestic (manual)' : '<i data-lucide="globe" class="i-sm"></i> International (manual)';
   document.getElementById(`${id}-list`).classList.remove('open');
   document.getElementById(`${id}-fallback`).classList.remove('show');
+  lucide.createIcons();
 }
 
 /* ── Navigation ── */
@@ -702,58 +712,58 @@ function goResults(type) {
   // ── FORCED ──
   if (type==='forced') {
     body.innerHTML =
-      b('danger','🔴','No Connection Protection',
+      b('danger','shield-alert','No Connection Protection',
         `This journey is <strong>unprotected</strong>. The airline has no obligation to hold the onward flight or assist with delays.`,true) +
-      b('','🧳','Baggage Cannot Be Through-Checked',
+      b('','luggage','Baggage Cannot Be Through-Checked',
         `Bags are tagged only to <strong>${T.city} (${T.iata})</strong>. The passenger must collect them there, clear any border controls independently, and re-check from scratch for the flight to ${D.iata}.`) +
-      b('warning','⚠️','Staff Action',
+      b('warning','triangle-alert','Staff Action',
         `Inform the passenger: delays on Leg 1 will <strong>not trigger any automatic protection or refund</strong> on Leg 2.`,false,true);
-    go('v3',3); return;
+    go('v3',3); setTimeout(() => lucide.createIcons(), 10); return;
   }
 
   // ── D → D  (all domestic India) ──
   if (ct==='DD') {
     body.innerHTML =
-      b('','🏷️','Through Check-in — Active',
+      b('','tag','Through Check-in — Active',
         `Bags checked all the way to <strong>${D.city} (${D.iata})</strong>. Both boarding passes issued at ${O.iata}.`) +
-      b('','✈️',`Transit — ${T.city} (${T.iata})`,
+      b('','plane',`Transit — ${T.city} (${T.iata})`,
         `Passenger stays in the domestic terminal. <strong>No bag collection.</strong> Walk straight to the departure gate for ${D.iata}.`) +
-      b('','🛂','No Immigration or Customs',
+      b('','passport','No Immigration or Customs',
         `Purely domestic within India. No border formalities at any point.`);
   }
 
   // ── D → D → I  (domestic transit, then exits India — e.g. HYD→DEL→DXB) ──
   else if (ct==='DDI') {
     body.innerHTML =
-      b('','🏷️','Through Check-in — Active',
+      b('','tag','Through Check-in — Active',
         `Bags checked through to <strong>${D.city} (${D.iata})</strong>.`) +
-      b('','✈️',`Transit — ${T.city} (${T.iata})`,
+      b('','plane',`Transit — ${T.city} (${T.iata})`,
         `<strong>No bag collection needed</strong> at ${T.iata}. Move to the international departure zone.`) +
-      b('','🛂','Immigration',
+      b('','passport','Immigration',
         `Passenger clears outbound Indian immigration at <strong>${T.iata}</strong>. Confirm a valid visa for ${D.country}.`);
   }
 
   // ── D → I → I  (India origin, intl transit, intl destination — e.g. HYD→DXB→LHR) ──
   else if (ct==='DII') {
     body.innerHTML =
-      b('','🏷️','Through Check-in — Active',
+      b('','tag','Through Check-in — Active',
         `Bags tagged to <strong>${D.city} (${D.iata})</strong>, subject to interline agreement at ${T.iata}.`) +
-      b('','✈️',`Transit — ${T.city} (${T.iata}) — Airside Only`,
+      b('','plane',`Transit — ${T.city} (${T.iata}) — Airside Only`,
         `<strong>No bag collection at ${T.iata}.</strong> Passenger stays airside and changes planes. No Indian border procedures here.`) +
-      b('','🛂','Immigration',
+      b('','passport','Immigration',
         `Outbound Indian immigration cleared at ${O.iata} before departure. Confirm visas for <strong>${T.country}</strong> and <strong>${D.country}</strong>.`);
   }
 
   // ── I → D → D  (intl origin, INDIAN TRANSIT = first port of entry, domestic destination — e.g. DXB→BOM→DEL) ──
   else if (ct==='ID') {
     body.innerHTML =
-      b('','🏷️','Through Check-in — Active',
+      b('','tag','Through Check-in — Active',
         `Bags are officially tagged to <strong>${D.city} (${D.iata})</strong>. Boarding passes for both legs issued at ${O.iata}.`) +
-      b('danger','🏛️',`Mandatory: Collect Bags & Clear Customs at ${T.city} (${T.iata})`,
+      b('danger','landmark',`Mandatory: Collect Bags & Clear Customs at ${T.city} (${T.iata})`,
         `<strong>Indian Law — No Exceptions.</strong> ${T.iata} is the first port of entry into India. The passenger MUST collect their bag at the ${T.iata} carousel, clear Indian Customs with the bag, then drop it at the domestic re-check desk before boarding the flight to ${D.iata}.`,true) +
-      b('','🛂',`Indian Immigration — ${T.city} (${T.iata})`,
+      b('','passport',`Indian Immigration — ${T.city} (${T.iata})`,
         `Passport stamped at ${T.iata} inbound immigration before bag collection.`) +
-      b('warning','⏱️','Staff Alert — Time Critical',
+      b('warning','clock','Staff Alert — Time Critical',
         `Allow a <strong>minimum of 2–3 hours</strong> at ${T.iata}: land → immigration → carousel → customs → domestic re-check → gate. Non-negotiable at DEL, BOM, BLR.`,false,true);
   }
 
@@ -761,52 +771,53 @@ function goResults(type) {
   // Transit is AIRSIDE ONLY. Indian formalities happen on ARRIVAL at the final destination.
   else if (ct==='IID') {
     body.innerHTML =
-      b('','🏷️','Through Check-in — Active',
+      b('','tag','Through Check-in — Active',
         `Bags are tagged all the way to <strong>${D.city} (${D.iata})</strong>. Boarding passes for all legs issued at ${O.iata}.`) +
-      b('','✈️',`Transit — ${T.city} (${T.iata}) — Airside Only`,
+      b('','plane',`Transit — ${T.city} (${T.iata}) — Airside Only`,
         `<strong>${T.iata} is an international transit. No bag collection, no immigration, no customs here.</strong> The passenger stays airside at ${T.iata} and changes planes only. Check if the passport nationality requires an airside transit visa for ${T.country}.`) +
-      b('','🛂',`Arrival at ${D.city} (${D.iata}) — First Entry into India`,
+      b('','passport',`Arrival at ${D.city} (${D.iata}) — First Entry into India`,
         `Standard Indian inbound immigration and customs clearance happens <strong>on arrival at ${D.iata}</strong> as the journey's end. This is normal international arrival process — not an extraordinary connection step.`) +
-      b('warning','🇮🇳','India Arrival Note',
+      b('warning','map-pin','India Arrival Note',
         `Customs declaration at ${D.iata} is the standard arrival procedure for all international passengers landing in India. Bags are collected here as normal arrival — no special mid-trip re-check needed.`,false,true);
   }
 
   // ── I → I  (both legs international, transit may or may not be India) ──
   else if (ct==='II') {
     body.innerHTML =
-      b('','🏷️','Through Check-in — Active',
+      b('','tag','Through Check-in — Active',
         `Bags checked through to <strong>${D.city} (${D.iata})</strong>.`) +
-      b('','✈️',`Transit — ${T.city} (${T.iata})`,
+      b('','plane',`Transit — ${T.city} (${T.iata})`,
         tIN
           ? `Transit is via an <strong>Indian airport airside zone.</strong> The passenger does not need to collect bags if they remain airside and do not formally enter India. Check transit visa requirements carefully.`
           : `<strong>No bag collection needed.</strong> The passenger stays airside at ${T.iata} and bags transfer automatically.`) +
-      b('','🛂','Immigration & Customs',
+      b('','passport','Immigration & Customs',
         `If remaining <strong>airside</strong> at ${T.iata}, no immigration or customs required. Check airside transit visa requirements for this passport nationality in ${T.country}.`);
   }
 
   // ── I → D → I  (enters India at transit, then exits — e.g. DXB→DEL→SIN) ──
   else if (ct==='IDI') {
     body.innerHTML =
-      b('','🏷️','Through Check-in',
+      b('','tag','Through Check-in',
         `Bags may only be tagged to <strong>${T.iata}</strong>, not through to ${D.iata}. Verify at the check-in counter.`) +
-      b('danger','🏛️',`Entering India at ${T.city} (${T.iata})`,
+      b('danger','landmark',`Entering India at ${T.city} (${T.iata})`,
         `<strong>Passenger formally enters India at ${T.iata}.</strong> Must clear Indian inbound immigration, collect bags, and clear customs. Will then re-check bags for the onward flight to ${D.iata}.`,true) +
-      b('','🛂','Outbound Immigration',
+      b('','passport','Outbound Immigration',
         `After transit formalities, passenger clears outbound Indian immigration at ${T.iata} before boarding to ${D.iata}. Confirm valid visa for ${D.country}.`);
   }
 
   // ── D → I → D  (rare: exits India, intl transit, returns to India) ──
   else if (ct==='DID') {
     body.innerHTML =
-      b('warning','⚠️','Unusual Routing — Handle Carefully',
+      b('warning','triangle-alert','Unusual Routing — Handle Carefully',
         `This journey exits India, transits internationally at ${T.iata}, then re-enters India at ${D.iata}. This is uncommon and requires thorough verification.`,false,true) +
-      b('','🛂','Immigration',
+      b('','passport','Immigration',
         `Outbound Indian immigration at origin, possible transit visa for ${T.country}, and inbound Indian immigration at ${D.iata}.`) +
-      b('','🧳','Baggage',
+      b('','luggage','Baggage',
         `Through-check eligibility depends on interline agreements at ${T.iata}. Confirm eligibility at the check-in counter.`);
   }
 
   go('v3',3);
+  setTimeout(() => lucide.createIcons(), 10);
 }
 
 /* ── Box renderer ── */
@@ -815,7 +826,7 @@ function b(style, ico, title, text, danger=false, warn=false) {
   const hc  = danger?'dt':warn?'wt':'';
   const pc  = danger?'dp':warn?'wp':'';
   return `<div class="${cls}">
-    <div class="res-ico">${ico}</div>
+    <div class="res-ico"><i data-lucide="${ico}" class="i-md"></i></div>
     <div class="res-body"><h4 class="${hc}">${title}</h4><p class="${pc}">${text}</p></div>
   </div>`;
 }
