@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connecting Flights — How to Navigate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:           #06070a;
+      --surface:      #0d0f14;
+      --card:         #13161d;
+      --card-hi:      #1a1e28;
+      --border:       #1e2130;
+      --border-hi:    #2d3349;
+      --text:         #c9cdd8;
+      --text-hi:      #eceef3;
+      --muted:        #4a5068;
+      --dim:          #7a8199;
+      --blue:         #4f8ef7;
+      --blue-dim:     #2563eb;
+      --blue-glow:    rgba(79,142,247,0.14);
+      --blue-soft:    rgba(79,142,247,0.08);
+      --red:          #f05252;
+      --red-glow:     rgba(240,82,82,0.12);
+      --red-border:   rgba(240,82,82,0.28);
+      --amber:        #f0a23a;
+      --amber-glow:   rgba(240,162,58,0.10);
+      --amber-border: rgba(240,162,58,0.25);
+      --green:        #34d399;
+      --green-soft:   rgba(52,211,153,0.10);
+      --r-sm: 8px; --r-md: 14px; --r-lg: 20px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(79,142,247,0.06) 0%, transparent 70%);
+      background-attachment: fixed;
+    }
+    .wrap { width: 100%; max-width: 680px; padding: 60px 24px 100px; }
+
+    /* ── Header ── */
+    .app-eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: 1.6px;
+      text-transform: uppercase; color: var(--blue); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .app-eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--blue); }
+    .app-title {
+      font-size: 28px; font-weight: 600; letter-spacing: -0.6px;
+      color: var(--text-hi); line-height: 1.2; margin-bottom: 8px;
+    }
+    .app-sub { font-size: 13.5px; color: var(--muted); line-height: 1.6; margin-bottom: 40px; }
+
+    /* ── Step Bar ── */
+    .step-bar { display: flex; align-items: center; margin-bottom: 30px; }
+    .step-item { display: flex; align-items: center; gap: 8px; flex: 1; }
+    .step-item:last-child { flex: 0; }
+    .step-circle {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1.5px solid var(--border-hi); display: flex; align-items: center;
+      justify-content: center; font-size: 11px; font-weight: 600;
+      color: var(--muted); flex-shrink: 0; transition: all 0.3s; background: var(--surface);
+    }
+    .step-circle.active { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 12px var(--blue-glow); }
+    .step-circle.done { border-color: var(--green); color: var(--green); background: var(--green-soft); }
+    .step-line { flex: 1; height: 1px; background: var(--border); margin: 0 8px; transition: background 0.3s; }
+    .step-line.active { background: var(--blue-dim); }
+    .step-label { font-size: 11px; font-weight: 500; color: var(--muted); white-space: nowrap; transition: color 0.3s; }
+    .step-label.active { color: var(--text-hi); }
+
+    /* ── Views ── */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeUp 0.38s cubic-bezier(0.16,1,0.3,1); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── DB Status Pill ── */
+    .db-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--muted); padding: 4px 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; margin-bottom: 18px;
+    }
+    .db-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+    .db-dot.live { background: var(--green); box-shadow: 0 0 5px rgba(52,211,153,0.5); }
+    .db-dot.loading { background: var(--amber); animation: blink 1s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* ── Route Builder ── */
+    .route-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 6px 0; position: relative;
+    }
+    .route-card::before {
+      content: ''; position: absolute; left: 43px; top: 54px; bottom: 54px;
+      width: 1px; background: linear-gradient(to bottom, transparent, var(--border-hi), transparent);
+      z-index: 1;
+    }
+    .stop { display: flex; align-items: flex-start; gap: 18px; padding: 20px 26px; position: relative; z-index: 2; }
+    .stop-dot {
+      width: 16px; height: 16px; border-radius: 50%; background: var(--surface);
+      border: 2.5px solid var(--border-hi); flex-shrink: 0; margin-top: 17px;
+      transition: all 0.25s; z-index: 3; position: relative;
+    }
+    .stop:focus-within .stop-dot { border-color: var(--blue); background: var(--blue); box-shadow: 0 0 0 4px var(--blue-glow); }
+    .stop-body { flex: 1; min-width: 0; }
+    .stop-lbl { font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 9px; display: flex; align-items: center; gap: 6px; }
+
+    /* ── Dropdown ── */
+    .dd-wrap { position: relative; }
+    .dd-input {
+      width: 100%; background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--r-sm); color: var(--text-hi); padding: 14px 16px;
+      font-size: 15px; font-family: 'Inter', sans-serif; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      caret-color: var(--blue);
+    }
+    .dd-input::placeholder { color: #333844; }
+    .dd-input:focus { border-color: var(--blue); background: var(--card-hi); box-shadow: 0 0 0 3px var(--blue-glow); }
+
+    /* ── Dropdown List — FIXED: bigger, better contrast ── */
+    .dd-list {
+      position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+      background: #1a1e28;
+      border: 1.5px solid #2d3349;
+      border-radius: var(--r-md);
+      max-height: 300px;  /* bigger list */
+      overflow-y: auto; z-index: 9999;
+      box-shadow: 0 28px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.03);
+      display: none;
+    }
+    .dd-list.open { display: block; }
+    .dd-item {
+      padding: 13px 18px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #1e2130; transition: background 0.12s;
+    }
+    .dd-item:last-child { border-bottom: none; }
+    .dd-item:hover { background: #222636; }
+    .dd-item:active { background: #283050; }
+    .dd-item-left { display: flex; flex-direction: column; gap: 3px; }
+    .dd-iata { font-size: 14px; font-weight: 700; color: #ffffff; letter-spacing: 0.3px; }
+    .dd-name { font-size: 12px; color: #6b7591; line-height: 1.3; }
+    .dd-flag { font-size: 20px; opacity: 0.9; flex-shrink: 0; margin-left: 10px; }
+    .dd-no-res { padding: 28px 18px; color: #4a5068; font-size: 13px; text-align: center; }
+
+    /* Scrollbar in list */
+    .dd-list::-webkit-scrollbar { width: 5px; }
+    .dd-list::-webkit-scrollbar-track { background: transparent; }
+    .dd-list::-webkit-scrollbar-thumb { background: #2d3349; border-radius: 3px; }
+
+    /* ── Selected tag ── */
+    .dd-tag { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 11.5px; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
+    .dd-tag.india { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+    .dd-tag.intl { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(79,142,247,0.2); }
+    .dd-tag.none { display: none; }
+
+    /* ── Manual fallback ── */
+    .manual-fallback { margin-top: 10px; padding: 14px 16px; background: var(--card); border: 1px dashed var(--border-hi); border-radius: var(--r-sm); display: none; }
+    .manual-fallback.show { display: block; }
+    .manual-fallback p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .manual-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .manual-code { background: var(--surface); border: 1px solid var(--border-hi); border-radius: 6px; color: var(--text-hi); padding: 9px 12px; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; width: 80px; text-transform: uppercase; letter-spacing: 1px; transition: border-color 0.2s; }
+    .manual-code:focus { border-color: var(--blue); }
+    .mtoggle { display: flex; background: var(--surface); border: 1px solid var(--border-hi); border-radius: 6px; overflow: hidden; }
+    .mtoggle button { background: transparent; border: none; padding: 9px 13px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; color: var(--muted); transition: all 0.2s; }
+    .mtoggle button.on { background: var(--border-hi); color: var(--text-hi); }
+    .manual-ok { background: var(--blue); color: #fff; border: none; padding: 9px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity 0.2s; }
+    .manual-ok:hover { opacity: 0.85; }
+
+    /* ── Buttons ── */
+    .btn-row { margin-top: 26px; display: flex; justify-content: space-between; align-items: center; }
+    .btn-pri { background: var(--text-hi); color: var(--bg); border: none; padding: 13px 24px; border-radius: var(--r-sm); font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity 0.2s, transform 0.15s; display: inline-flex; align-items: center; gap: 7px; }
+    .btn-pri:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-sec { background: transparent; color: var(--dim); border: 1px solid var(--border-hi); padding: 11px 18px; border-radius: var(--r-sm); font-size: 13.5px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+    .btn-sec:hover { color: var(--text-hi); background: var(--surface); }
+
+    /* ── Type Pick Cards ── */
+    .type-grid { display: flex; flex-direction: column; gap: 12px; }
+    .type-pick { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 22px 24px; cursor: pointer; transition: all 0.25s; display: flex; align-items: flex-start; gap: 18px; }
+    .type-pick:hover { background: var(--card); border-color: var(--border-hi); transform: translateY(-2px); box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
+    .tp-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+    .tp-body { flex: 1; }
+    .tp-body h3 { font-size: 15.5px; font-weight: 600; color: var(--text-hi); margin-bottom: 7px; letter-spacing: -0.2px; }
+    .tp-body p { font-size: 13.5px; color: var(--dim); line-height: 1.65; }
+    .tp-arrow { color: var(--muted); font-size: 20px; margin-top: 2px; flex-shrink: 0; transition: transform 0.2s; }
+    .type-pick:hover .tp-arrow { transform: translateX(4px); color: var(--text-hi); }
+
+    /* ── Results ── */
+    .res-route { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .res-iata { font-size: 22px; font-weight: 700; color: var(--text-hi); letter-spacing: -0.3px; }
+    .res-arrow { font-size: 16px; color: var(--muted); }
+    .res-badge { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; padding: 4px 11px; border-radius: 20px; background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(79,142,247,0.2); margin-left: 4px; text-transform: uppercase; }
+    .res-cities { font-size: 12px; color: var(--muted); margin-bottom: 26px; display: block; }
+    .res-sep { height: 1px; background: linear-gradient(to right, var(--border-hi), transparent); margin-bottom: 22px; }
+    .res-stack { display: flex; flex-direction: column; gap: 10px; }
+    .res-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px 20px; display: flex; gap: 16px; transition: border-color 0.2s; }
+    .res-box:hover { border-color: var(--border-hi); }
+    .res-box.danger { background: linear-gradient(135deg, var(--red-glow), transparent); border-color: var(--red-border); border-left: 3px solid var(--red); }
+    .res-box.warning { background: linear-gradient(135deg, var(--amber-glow), transparent); border-color: var(--amber-border); border-left: 3px solid var(--amber); }
+    .res-ico { font-size: 20px; line-height: 1.3; flex-shrink: 0; margin-top: 1px; }
+    .res-body h4 { font-size: 14.5px; font-weight: 600; color: var(--text-hi); margin-bottom: 6px; }
+    .res-body h4.dt { color: #fc8181; }
+    .res-body h4.wt { color: #fbbf24; }
+    .res-body p { font-size: 13.5px; color: var(--dim); line-height: 1.7; }
+    .res-body p.dp { color: #fca5a5; }
+    .res-body p.wp { color: #fde68a; }
+
+    /* ── Footer ── */
+    .app-footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .footer-note { font-size: 11px; color: var(--muted); font-style: italic; }
+    .footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border-hi); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="app-eyebrow">Operations Reference</div>
+  <h1 class="app-title">Connecting Flights —<br>How to Navigate</h1>
+  <p class="app-sub">Enter any connection route to instantly understand baggage, customs, and immigration requirements.</p>
+
+  <!-- Step Bar -->
+  <div class="step-bar">
+    <div class="step-item"><div class="step-circle active" id="sc1">1</div><span class="step-label active" id="sl1">Route</span></div>
+    <div class="step-line" id="sline1"></div>
+    <div class="step-item"><div class="step-circle" id="sc2">2</div><span class="step-label" id="sl2">Booking Type</span></div>
+    <div class="step-line" id="sline2"></div>
+    <div class="step-item"><div class="step-circle" id="sc3">3</div><span class="step-label" id="sl3">Results</span></div>
+  </div>
+
+  <!-- ══ STEP 1 ══ -->
+  <div id="v1" class="view active">
+    <div class="db-pill" id="db-status"><div class="db-dot loading"></div>Loading airport database…</div>
+
+    <div class="route-card">
+      <!-- Origin -->
+      <div class="stop">
+        <div class="stop-dot"></div>
+        <div class="stop-body">
+          <div class="stop-lbl">🛫 Origin</div>
+          <div class="dd-wrap">
+            <input class="dd-input" id="orig-in" placeholder="City or airport code…" autocomplete="off"
+              oninput="filterDd('orig')" onfocus="openDd('orig')" onblur="closeDd('orig')">
+            <div class="dd-list" id="orig-list"></div>
+          </div>
+          <div class="dd-tag none" id="orig-tag"></div>
+          <div class="manual-fallback" id="orig-fallback">
+            <p>Not in database — enter code manually:</p>
+            <div class="manual-row">
+              <input class="manual-code" id="orig-mc" maxlength="4" placeholder="ABC">
+              <div class="mtoggle">
+                <button class="on" onclick="setMT('orig','DOM',this)">🇮🇳 India</button>
+                <button onclick="setMT('orig','INTL',this)">🌐 International</button>
+              </div>
+              <button class="manual-ok" onclick="confirmManual('orig')">Use this</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transit -->
+      <div class="stop">
+        <div class="stop-dot"></div>
+        <div class="stop-body">
+          <div class="stop-lbl">🔄 Transit / Connection</div>
+          <div class="dd-wrap">
+            <input class="dd-input" id="trans-in" placeholder="City or airport code…" autocomplete="off"
+              oninput="filterDd('trans')" onfocus="openDd('trans')" onblur="closeDd('trans')">
+            <div class="dd-list" id="trans-list"></div>
+          </div>
+          <div class="dd-tag none" id="trans-tag"></div>
+          <div class="manual-fallback" id="trans-fallback">
+            <p>Not in database — enter code manually:</p>
+            <div class="manual-row">
+              <input class="manual-code" id="trans-mc" maxlength="4" placeholder="ABC">
+              <div class="mtoggle">
+                <button class="on" onclick="setMT('trans','DOM',this)">🇮🇳 India</button>
+                <button onclick="setMT('trans','INTL',this)">🌐 International</button>
+              </div>
+              <button class="manual-ok" onclick="confirmManual('trans')">Use this</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Destination -->
+      <div class="stop">
+        <div class="stop-dot"></div>
+        <div class="stop-body">
+          <div class="stop-lbl">🛬 Final Destination</div>
+          <div class="dd-wrap">
+            <input class="dd-input" id="dest-in" placeholder="City or airport code…" autocomplete="off"
+              oninput="filterDd('dest')" onfocus="openDd('dest')" onblur="closeDd('dest')">
+            <div class="dd-list" id="dest-list"></div>
+          </div>
+          <div class="dd-tag none" id="dest-tag"></div>
+          <div class="manual-fallback" id="dest-fallback">
+            <p>Not in database — enter code manually:</p>
+            <div class="manual-row">
+              <input class="manual-code" id="dest-mc" maxlength="4" placeholder="ABC">
+              <div class="mtoggle">
+                <button onclick="setMT('dest','DOM',this)">🇮🇳 India</button>
+                <button class="on" onclick="setMT('dest','INTL',this)">🌐 International</button>
+              </div>
+              <button class="manual-ok" onclick="confirmManual('dest')">Use this</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <div></div>
+      <button class="btn-pri" onclick="goStep2()">Booking Type →</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 2 ══ -->
+  <div id="v2" class="view">
+    <div class="type-grid">
+      <div class="type-pick" onclick="goResults('legit')">
+        <div class="tp-icon">✅</div>
+        <div class="tp-body">
+          <h3>Standard / Protected Connection</h3>
+          <p>The passenger searched only their final origin and destination — the airline or booking portal automatically proposed this connection. All flights share one booking reference (PNR). The airline is responsible.</p>
+        </div>
+        <div class="tp-arrow">›</div>
+      </div>
+      <div class="type-pick" onclick="goResults('forced')">
+        <div class="tp-icon">⚠️</div>
+        <div class="tp-body">
+          <h3>Self-Built / Unprotected Connection</h3>
+          <p>The passenger manually entered each leg using "Multi-City" search, or holds completely separate tickets from different purchases. The passenger bears all risk of misconnection.</p>
+        </div>
+        <div class="tp-arrow">›</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-sec" onclick="go('v1',1)">← Back</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 3 ══ -->
+  <div id="v3" class="view">
+    <div class="res-route" id="res-header"></div>
+    <span class="res-cities" id="res-cities"></span>
+    <div class="res-sep"></div>
+    <div class="res-stack" id="res-body"></div>
+    <div class="btn-row" style="margin-top:34px;">
+      <button class="btn-sec" onclick="restart()">← New Search</button>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <span class="footer-note">For staff and customer reference only. Rules subject to regulatory updates.</span>
+    <div class="footer-dot"></div>
+  </footer>
+</div>
+
+<script>
+/* ════════════════════════════════════
+   AIRPORT DATABASE — LOCAL SEED
+   country "IN" = India (Domestic)
+════════════════════════════════════ */
+const AIRPORTS = [
+  // India
+  {iata:"AIP", name:"Adampur Airport", city:"Adampur", country:"IN"},
+  {iata:"IXA", name:"Agartala Airport", city:"Agartala", country:"IN"},
+  {iata:"AGX", name:"Agatti Airport", city:"Agatti", country:"IN"},
+  {iata:"AGR", name:"Agra Airport", city:"Agra", country:"IN"},
+  {iata:"AMD", name:"Sardar Vallabhbhai Patel International", city:"Ahmedabad", country:"IN"},
+  {iata:"AJL", name:"Lengpui Airport", city:"Aizawl", country:"IN"},
+  {iata:"ATQ", name:"Sri Guru Ram Dass Jee International", city:"Amritsar", country:"IN"},
+  {iata:"IXU", name:"Aurangabad Airport", city:"Aurangabad", country:"IN"},
+  {iata:"AYJ", name:"Ayodhya Airport", city:"Ayodhya", country:"IN"},
+  {iata:"IXB", name:"Bagdogra International", city:"Bagdogra", country:"IN"},
+  {iata:"BEK", name:"Bareilly Airport", city:"Bareilly", country:"IN"},
+  {iata:"IXG", name:"Belagavi Airport", city:"Belagavi", country:"IN"},
+  {iata:"BLR", name:"Kempegowda International", city:"Bengaluru", country:"IN"},
+  {iata:"BHU", name:"Bhavnagar Airport", city:"Bhavnagar", country:"IN"},
+  {iata:"BHO", name:"Raja Bhoj Airport", city:"Bhopal", country:"IN"},
+  {iata:"BBI", name:"Biju Patnaik International", city:"Bhubaneswar", country:"IN"},
+  {iata:"BHJ", name:"Bhuj Airport", city:"Bhuj", country:"IN"},
+  {iata:"BKB", name:"Bikaner Airport", city:"Bikaner", country:"IN"},
+  {iata:"IXC", name:"Chandigarh International", city:"Chandigarh", country:"IN"},
+  {iata:"MAA", name:"Chennai International", city:"Chennai", country:"IN"},
+  {iata:"CJB", name:"Coimbatore International", city:"Coimbatore", country:"IN"},
+  {iata:"DBR", name:"Darbhanga Airport", city:"Darbhanga", country:"IN"},
+  {iata:"DED", name:"Jolly Grant Airport", city:"Dehradun", country:"IN"},
+  {iata:"DEL", name:"Indira Gandhi International", city:"Delhi", country:"IN"},
+  {iata:"DGW", name:"Deoghar Airport", city:"Deoghar", country:"IN"},
+  {iata:"DHM", name:"Kangra Airport", city:"Dharamshala", country:"IN"},
+  {iata:"DIB", name:"Dibrugarh Airport", city:"Dibrugarh", country:"IN"},
+  {iata:"DMU", name:"Dimapur Airport", city:"Dimapur", country:"IN"},
+  {iata:"DIU", name:"Diu Airport", city:"Diu", country:"IN"},
+  {iata:"RDP", name:"Kazi Nazrul Islam Airport", city:"Durgapur", country:"IN"},
+  {iata:"GAY", name:"Gaya Airport", city:"Gaya", country:"IN"},
+  {iata:"HDO", name:"Hindon Airport", city:"Ghaziabad", country:"IN"},
+  {iata:"GOI", name:"Dabolim Airport", city:"Goa", country:"IN"},
+  {iata:"GOX", name:"Manohar International", city:"Goa (Mopa)", country:"IN"},
+  {iata:"GDB", name:"Gondia Airport", city:"Gondia", country:"IN"},
+  {iata:"GOP", name:"Gorakhpur Airport", city:"Gorakhpur", country:"IN"},
+  {iata:"GAU", name:"Lokpriya Gopinath Bordoloi International", city:"Guwahati", country:"IN"},
+  {iata:"GWL", name:"Rajmata Vijaya Raje Scindia Airport", city:"Gwalior", country:"IN"},
+  {iata:"HSR", name:"Rajkot International", city:"Hirasar", country:"IN"},
+  {iata:"HBX", name:"Hubli Airport", city:"Hubli", country:"IN"},
+  {iata:"HYD", name:"Rajiv Gandhi International", city:"Hyderabad", country:"IN"},
+  {iata:"IMF", name:"Imphal International", city:"Imphal", country:"IN"},
+  {iata:"IDR", name:"Devi Ahilya Bai Holkar Airport", city:"Indore", country:"IN"},
+  {iata:"HGI", name:"Donyi Polo Airport", city:"Itanagar", country:"IN"},
+  {iata:"JLR", name:"Jabalpur Airport", city:"Jabalpur", country:"IN"},
+  {iata:"JGB", name:"Jagdalpur Airport", city:"Jagdalpur", country:"IN"},
+  {iata:"JAI", name:"Jaipur International", city:"Jaipur", country:"IN"},
+  {iata:"JSA", name:"Jaisalmer Airport", city:"Jaisalmer", country:"IN"},
+  {iata:"IXJ", name:"Jammu Airport", city:"Jammu", country:"IN"},
+  {iata:"JGA", name:"Jamnagar Airport", city:"Jamnagar", country:"IN"},
+  {iata:"DXN", name:"Noida International", city:"Jewar", country:"IN"},
+  {iata:"JRG", name:"Jharsuguda Airport", city:"Jharsuguda", country:"IN"},
+  {iata:"JDH", name:"Jodhpur Airport", city:"Jodhpur", country:"IN"},
+  {iata:"JRH", name:"Jorhat Airport", city:"Jorhat", country:"IN"},
+  {iata:"CDP", name:"Kadapa Airport", city:"Kadapa", country:"IN"},
+  {iata:"CNN", name:"Kannur International", city:"Kannur", country:"IN"},
+  {iata:"KNU", name:"Kanpur Airport", city:"Kanpur", country:"IN"},
+  {iata:"HJR", name:"Khajuraho Airport", city:"Khajuraho", country:"IN"},
+  {iata:"KQH", name:"Kishangarh Airport", city:"Kishangarh", country:"IN"},
+  {iata:"COK", name:"Cochin International", city:"Kochi", country:"IN"},
+  {iata:"KLH", name:"Kolhapur Airport", city:"Kolhapur", country:"IN"},
+  {iata:"CCU", name:"Netaji Subhash Chandra Bose International", city:"Kolkata", country:"IN"},
+  {iata:"CCJ", name:"Calicut International", city:"Kozhikode", country:"IN"},
+  {iata:"KJB", name:"Kurnool Airport", city:"Kurnool", country:"IN"},
+  {iata:"IXL", name:"Kushok Bakula Rimpochee Airport", city:"Leh", country:"IN"},
+  {iata:"LKO", name:"Chaudhary Charan Singh International", city:"Lucknow", country:"IN"},
+  {iata:"IXM", name:"Madurai Airport", city:"Madurai", country:"IN"},
+  {iata:"IXE", name:"Mangaluru International", city:"Mangaluru", country:"IN"},
+  {iata:"BOM", name:"Chhatrapati Shivaji Maharaj International", city:"Mumbai", country:"IN"},
+  {iata:"MYQ", name:"Mysuru Airport", city:"Mysuru", country:"IN"},
+  {iata:"NAG", name:"Dr. Babasaheb Ambedkar International", city:"Nagpur", country:"IN"},
+  {iata:"ISK", name:"Nashik Airport", city:"Nashik", country:"IN"},
+  {iata:"NMI", name:"Navi Mumbai International", city:"Navi Mumbai", country:"IN"},
+  {iata:"PGH", name:"Pantnagar Airport", city:"Pantnagar", country:"IN"},
+  {iata:"PAT", name:"Jay Prakash Narayan Airport", city:"Patna", country:"IN"},
+  {iata:"IXZ", name:"Veer Savarkar International", city:"Port Blair", country:"IN"},
+  {iata:"IXD", name:"Prayagraj Airport", city:"Prayagraj", country:"IN"},
+  {iata:"PNY", name:"Puducherry Airport", city:"Puducherry", country:"IN"},
+  {iata:"PNQ", name:"Pune Airport", city:"Pune", country:"IN"},
+  {iata:"PUI", name:"Purnea Airport", city:"Purnea", country:"IN"},
+  {iata:"RPR", name:"Swami Vivekananda Airport", city:"Raipur", country:"IN"},
+  {iata:"RJA", name:"Rajahmundry Airport", city:"Rajahmundry", country:"IN"},
+  {iata:"RAJ", name:"Rajkot Airport", city:"Rajkot", country:"IN"},
+  {iata:"IXR", name:"Birsa Munda Airport", city:"Ranchi", country:"IN"},
+  {iata:"REW", name:"Rewa Airport", city:"Rewa", country:"IN"},
+  {iata:"SXV", name:"Salem Airport", city:"Salem", country:"IN"},
+  {iata:"SHL", name:"Shillong Airport", city:"Shillong", country:"IN"},
+  {iata:"SAG", name:"Shirdi Airport", city:"Shirdi", country:"IN"},
+  {iata:"RQY", name:"Shivamogga Airport", city:"Shivamogga", country:"IN"},
+  {iata:"IXS", name:"Silchar Airport", city:"Silchar", country:"IN"},
+  {iata:"SXR", name:"Srinagar International", city:"Srinagar", country:"IN"},
+  {iata:"STV", name:"Surat International", city:"Surat", country:"IN"},
+  {iata:"TRV", name:"Thiruvananthapuram International", city:"Thiruvananthapuram", country:"IN"},
+  {iata:"TRZ", name:"Tiruchirappalli International", city:"Tiruchirappalli", country:"IN"},
+  {iata:"TIR", name:"Tirupati Airport", city:"Tirupati", country:"IN"},
+  {iata:"TCR", name:"Tuticorin Airport", city:"Tuticorin", country:"IN"},
+  {iata:"UDR", name:"Maharana Pratap Airport", city:"Udaipur", country:"IN"},
+  {iata:"BDQ", name:"Vadodara Airport", city:"Vadodara", country:"IN"},
+  {iata:"VNS", name:"Lal Bahadur Shastri International", city:"Varanasi", country:"IN"},
+  {iata:"VGA", name:"Vijayawada Airport", city:"Vijayawada", country:"IN"},
+  {iata:"VTZ", name:"Visakhapatnam International", city:"Visakhapatnam", country:"IN"},
+  // International
+  {iata:"DXB", name:"Dubai International", city:"Dubai", country:"United Arab Emirates"},
+  {iata:"AUH", name:"Abu Dhabi International", city:"Abu Dhabi", country:"United Arab Emirates"},
+  {iata:"SHJ", name:"Sharjah International", city:"Sharjah", country:"United Arab Emirates"},
+  {iata:"RKT", name:"Ras Al Khaimah International", city:"Ras Al Khaimah", country:"United Arab Emirates"},
+  {iata:"FJR", name:"Fujairah International", city:"Fujairah", country:"United Arab Emirates"},
+  {iata:"RUH", name:"King Khalid International", city:"Riyadh", country:"Saudi Arabia"},
+  {iata:"JED", name:"King Abdulaziz International", city:"Jeddah", country:"Saudi Arabia"},
+  {iata:"DMM", name:"King Fahd International", city:"Dammam", country:"Saudi Arabia"},
+  {iata:"MED", name:"Prince Mohammad bin Abdulaziz International", city:"Madinah", country:"Saudi Arabia"},
+  {iata:"BKK", name:"Suvarnabhumi Airport", city:"Bangkok", country:"Thailand"},
+  {iata:"HKT", name:"Phuket International", city:"Phuket", country:"Thailand"},
+  {iata:"KBV", name:"Krabi International", city:"Krabi", country:"Thailand"},
+  {iata:"SIN", name:"Changi Airport", city:"Singapore", country:"Singapore"},
+  {iata:"KTM", name:"Tribhuvan International", city:"Kathmandu", country:"Nepal"},
+  {iata:"MCT", name:"Muscat International", city:"Muscat", country:"Oman"},
+  {iata:"DOH", name:"Hamad International", city:"Doha", country:"Qatar"},
+  {iata:"CMB", name:"Bandaranaike International", city:"Colombo", country:"Sri Lanka"},
+  {iata:"DAC", name:"Hazrat Shahjalal International", city:"Dhaka", country:"Bangladesh"},
+  {iata:"KUL", name:"Kuala Lumpur International", city:"Kuala Lumpur", country:"Malaysia"},
+  {iata:"KWI", name:"Kuwait International", city:"Kuwait City", country:"Kuwait"},
+  {iata:"MLE", name:"Velana International", city:"Male", country:"Maldives"},
+  {iata:"BAH", name:"Bahrain International", city:"Bahrain", country:"Bahrain"},
+  {iata:"IST", name:"Istanbul Airport", city:"Istanbul", country:"Turkey"},
+  {iata:"DPS", name:"Ngurah Rai International", city:"Bali", country:"Indonesia"},
+  {iata:"CGK", name:"Soekarno–Hatta International", city:"Jakarta", country:"Indonesia"},
+  {iata:"NBO", name:"Jomo Kenyatta International", city:"Nairobi", country:"Kenya"},
+  {iata:"TBS", name:"Tbilisi International", city:"Tbilisi", country:"Georgia"},
+  {iata:"GYD", name:"Heydar Aliyev International", city:"Baku", country:"Azerbaijan"},
+  {iata:"TAS", name:"Tashkent International", city:"Tashkent", country:"Uzbekistan"},
+  {iata:"ALA", name:"Almaty International", city:"Almaty", country:"Kazakhstan"},
+  {iata:"CMN", name:"Mohammed V International", city:"Casablanca", country:"Morocco"},
+  {iata:"HAN", name:"Noi Bai International", city:"Hanoi", country:"Vietnam"},
+  {iata:"SGN", name:"Tan Son Nhat International", city:"Ho Chi Minh City", country:"Vietnam"},
+  {iata:"DAD", name:"Da Nang International", city:"Da Nang", country:"Vietnam"},
+  {iata:"LHR", name:"Heathrow Airport", city:"London", country:"United Kingdom"},
+  {iata:"LGW", name:"Gatwick Airport", city:"London", country:"United Kingdom"},
+  {iata:"MAN", name:"Manchester Airport", city:"Manchester", country:"United Kingdom"},
+  {iata:"CDG", name:"Charles de Gaulle Airport", city:"Paris", country:"France"},
+  {iata:"NCE", name:"Nice Côte d'Azur Airport", city:"Nice", country:"France"},
+  {iata:"LYS", name:"Lyon–Saint-Exupéry Airport", city:"Lyon", country:"France"},
+  {iata:"TLS", name:"Toulouse–Blagnac Airport", city:"Toulouse", country:"France"},
+  {iata:"AMS", name:"Amsterdam Schiphol Airport", city:"Amsterdam", country:"Netherlands"},
+  {iata:"HKG", name:"Hong Kong International", city:"Hong Kong", country:"China"},
+  {iata:"CTU", name:"Chengdu Shuangliu International", city:"Chengdu", country:"China"},
+  {iata:"CAN", name:"Guangzhou Baiyun International", city:"Guangzhou", country:"China"},
+  {iata:"XMN", name:"Xiamen Gaoqi International", city:"Xiamen", country:"China"},
+  {iata:"BUD", name:"Budapest Ferenc Liszt International", city:"Budapest", country:"Hungary"},
+  {iata:"ATH", name:"Athens International", city:"Athens", country:"Greece"},
+  {iata:"MLA", name:"Malta International", city:"Malta", country:"Malta"},
+  {iata:"BRU", name:"Brussels Airport", city:"Brussels", country:"Belgium"},
+  {iata:"PRG", name:"Prague Václav Havel Airport", city:"Prague", country:"Czechia"},
+  {iata:"CPH", name:"Copenhagen Airport", city:"Copenhagen", country:"Denmark"},
+  {iata:"TLV", name:"Ben Gurion Airport", city:"Tel Aviv", country:"Israel"},
+  {iata:"ZRH", name:"Zurich Airport", city:"Zurich", country:"Switzerland"},
+  {iata:"DUB", name:"Dublin Airport", city:"Dublin", country:"Ireland"},
+  {iata:"VIE", name:"Vienna International", city:"Vienna", country:"Austria"}
+];
+
+/* ── State ── */
+let sel = { orig:null, trans:null, dest:null };
+let mtype = { orig:'DOM', trans:'DOM', dest:'INTL' };
+let blurT = {};
+const isIN = a => a && a.country === 'IN';
+
+/* ── Live DB from OpenFlights ── */
+async function loadLive() {
+  try {
+    const r = await fetch('https://corsproxy.io/?' + encodeURIComponent('https://raw.githubusercontent.com/jpatokal/openflights/master/data/airports.dat'), {cache:'force-cache'});
+    if (!r.ok) throw 0;
+    const txt = await r.text();
+    const existing = new Set(AIRPORTS.map(a=>a.iata));
+    txt.split('\n').forEach(line => {
+      const cols = line.match(/(?:"([^"]*)"|([^,]*))/g);
+      if (!cols || cols.length < 12) return;
+      const c = cols.map(x => x.replace(/^"|"$/g,'').trim());
+      const iata = c[4];
+      if (!iata || iata === '\\N' || iata.length !== 3 || existing.has(iata)) return;
+      const tzParts = (c[11]||'').split('/');
+      const country = c[3] === 'India' ? 'IN' : (tzParts[0] || 'XX');
+      AIRPORTS.push({iata, name:c[1]||iata, city:c[2]||iata, country});
+      existing.add(iata);
+    });
+    setDbStatus('live', `Live database · ${AIRPORTS.length.toLocaleString()} airports`);
+  } catch(e) {
+    setDbStatus('', `Offline · ${AIRPORTS.length} airports`);
+  }
+}
+function setDbStatus(state, txt) {
+  const el = document.getElementById('db-status');
+  if (el) el.innerHTML = `<div class="db-dot ${state}"></div>${txt}`;
+}
+document.addEventListener('DOMContentLoaded', loadLive);
+
+/* ── Dropdown ── */
+function filterDd(id) {
+  const q = document.getElementById(`${id}-in`).value.toLowerCase().trim();
+  const list = document.getElementById(`${id}-list`);
+  const fb = document.getElementById(`${id}-fallback`);
+  sel[id] = null;
+  const tag = document.getElementById(`${id}-tag`);
+  tag.className='dd-tag none'; tag.innerHTML='';
+  if (fb) fb.classList.remove('show');
+  if (!q) { list.innerHTML=''; list.classList.remove('open'); return; }
+  const hits = AIRPORTS.filter(a =>
+    a.iata.toLowerCase().includes(q) ||
+    a.name.toLowerCase().includes(q) ||
+    a.city.toLowerCase().includes(q)
+  ).slice(0, 15);
+  if (!hits.length) {
+    list.innerHTML = '<div class="dd-no-res">Not found — try the manual entry below</div>';
+    list.classList.add('open');
+    if (fb) fb.classList.add('show');
+    const mc = document.getElementById(`${id}-mc`);
+    if (mc && q.length === 3) mc.value = q.toUpperCase();
+    return;
+  }
+  if (fb) fb.classList.remove('show');
+  list.innerHTML = hits.map(a => `
+    <div class="dd-item" onmousedown="pick('${id}','${a.iata}')">
+      <div class="dd-item-left">
+        <span class="dd-iata">${a.iata} — ${a.city}</span>
+        <span class="dd-name">${a.name}</span>
+      </div>
+      <span class="dd-flag">${a.country==='IN'?'🇮🇳':'🌐'}</span>
+    </div>`).join('');
+  list.classList.add('open');
+}
+
+function pick(id, iata) {
+  const a = AIRPORTS.find(x => x.iata === iata);
+  sel[id] = a;
+  document.getElementById(`${id}-in`).value = `${a.iata} — ${a.city}`;
+  const tag = document.getElementById(`${id}-tag`);
+  tag.className = `dd-tag ${isIN(a)?'india':'intl'}`;
+  tag.innerHTML = isIN(a) ? '🇮🇳 India — Domestic' : `🌐 International — ${a.country}`;
+  document.getElementById(`${id}-list`).classList.remove('open');
+  const fb = document.getElementById(`${id}-fallback`);
+  if (fb) fb.classList.remove('show');
+}
+
+function openDd(id) { if (blurT[id]) clearTimeout(blurT[id]); filterDd(id); }
+function closeDd(id) { blurT[id] = setTimeout(() => document.getElementById(`${id}-list`).classList.remove('open'), 220); }
+
+/* ── Manual Fallback ── */
+function setMT(id, type, btn) {
+  mtype[id] = type;
+  btn.closest('.mtoggle').querySelectorAll('button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function confirmManual(id) {
+  const mc = document.getElementById(`${id}-mc`);
+  const iata = (mc.value || '').trim().toUpperCase();
+  if (!iata || iata.length < 2) { mc.style.borderColor='var(--red)'; return; }
+  mc.style.borderColor='';
+  const country = mtype[id] === 'DOM' ? 'IN' : 'XX';
+  const a = {iata, name:iata, city:iata, country};
+  if (!AIRPORTS.find(x=>x.iata===iata)) AIRPORTS.push(a);
+  sel[id] = a;
+  document.getElementById(`${id}-in`).value = `${iata} (manual)`;
+  const tag = document.getElementById(`${id}-tag`);
+  tag.className = `dd-tag ${country==='IN'?'india':'intl'}`;
+  tag.innerHTML = country==='IN' ? '🇮🇳 India — Domestic (manual)' : '🌐 International (manual)';
+  document.getElementById(`${id}-list`).classList.remove('open');
+  document.getElementById(`${id}-fallback`).classList.remove('show');
+}
+
+/* ── Navigation ── */
+function go(viewId, step) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(viewId).classList.add('active');
+  updateBar(step);
+}
+function updateBar(active) {
+  [1,2,3].forEach(i => {
+    document.getElementById(`sc${i}`).className = 'step-circle' + (i<active?' done':i===active?' active':'');
+    document.getElementById(`sl${i}`).className = 'step-label' + (i===active?' active':'');
+  });
+  [1,2].forEach(i => {
+    const l = document.getElementById(`sline${i}`);
+    if(l) l.className = 'step-line'+(active>i?' active':'');
+  });
+}
+function goStep2() {
+  if (!sel.orig||!sel.trans||!sel.dest) { alert('Please select all three airports.'); return; }
+  go('v2', 2);
+}
+function restart() {
+  sel = {orig:null,trans:null,dest:null};
+  ['orig','trans','dest'].forEach(id => {
+    document.getElementById(`${id}-in`).value='';
+    const t=document.getElementById(`${id}-tag`); t.className='dd-tag none'; t.innerHTML='';
+    const f=document.getElementById(`${id}-fallback`); if(f) f.classList.remove('show');
+    const mc=document.getElementById(`${id}-mc`); if(mc) mc.value='';
+  });
+  go('v1',1);
+}
+
+/* ════════════════════════════════════
+   RESULTS ENGINE — 3-AIRPORT LOGIC
+   Uses Origin + Transit + Destination
+   to determine the EXACT scenario.
+════════════════════════════════════ */
+function goResults(type) {
+  const O=sel.orig, T=sel.trans, D=sel.dest;
+  const oIN=isIN(O), tIN=isIN(T), dIN=isIN(D);
+
+  // All 8 combinations of Domestic/International across 3 stops
+  let ct='', cl='';
+  if ( oIN &&  tIN &&  dIN) { ct='DD';  cl='D → D'; }
+  if ( oIN &&  tIN && !dIN) { ct='DDI'; cl='D → D → I'; }  // e.g. HYD→DEL→DXB
+  if ( oIN && !tIN && !dIN) { ct='DII'; cl='D → I → I'; }  // e.g. HYD→DXB→LHR
+  if ( oIN && !tIN &&  dIN) { ct='DID'; cl='D → I → D'; }  // rare
+  if (!oIN &&  tIN &&  dIN) { ct='ID';  cl='I → D → D'; }  // e.g. DXB→BOM→DEL (transit IS India!)
+  if (!oIN && !tIN &&  dIN) { ct='IID'; cl='I → I → D'; }  // e.g. DXB→SIN→BOM ← THE KEY CASE
+  if (!oIN && !tIN && !dIN) { ct='II';  cl='I → I'; }
+  if (!oIN &&  tIN && !dIN) { ct='IDI'; cl='I → D → I'; }  // e.g. DXB→DEL→SIN
+
+  document.getElementById('res-header').innerHTML =
+    `<span class="res-iata">${O.iata}</span><span class="res-arrow">→</span>
+     <span class="res-iata">${T.iata}</span><span class="res-arrow">→</span>
+     <span class="res-iata">${D.iata}</span>
+     <span class="res-badge">${cl}</span>`;
+  document.getElementById('res-cities').textContent = `${O.city}  ›  ${T.city}  ›  ${D.city}`;
+
+  const body = document.getElementById('res-body');
+
+  // ── FORCED ──
+  if (type==='forced') {
+    body.innerHTML =
+      b('danger','🔴','No Connection Protection',
+        `This journey is <strong>unprotected</strong>. The airline has no obligation to hold the onward flight or assist with delays.`,true) +
+      b('','🧳','Baggage Cannot Be Through-Checked',
+        `Bags are tagged only to <strong>${T.city} (${T.iata})</strong>. The passenger must collect them there, clear any border controls independently, and re-check from scratch for the flight to ${D.iata}.`) +
+      b('warning','⚠️','Staff Action',
+        `Inform the passenger: delays on Leg 1 will <strong>not trigger any automatic protection or refund</strong> on Leg 2.`,false,true);
+    go('v3',3); return;
+  }
+
+  // ── D → D  (all domestic India) ──
+  if (ct==='DD') {
+    body.innerHTML =
+      b('','🏷️','Through Check-in — Active',
+        `Bags checked all the way to <strong>${D.city} (${D.iata})</strong>. Both boarding passes issued at ${O.iata}.`) +
+      b('','✈️',`Transit — ${T.city} (${T.iata})`,
+        `Passenger stays in the domestic terminal. <strong>No bag collection.</strong> Walk straight to the departure gate for ${D.iata}.`) +
+      b('','🛂','No Immigration or Customs',
+        `Purely domestic within India. No border formalities at any point.`);
+  }
+
+  // ── D → D → I  (domestic transit, then exits India — e.g. HYD→DEL→DXB) ──
+  else if (ct==='DDI') {
+    body.innerHTML =
+      b('','🏷️','Through Check-in — Active',
+        `Bags checked through to <strong>${D.city} (${D.iata})</strong>.`) +
+      b('','✈️',`Transit — ${T.city} (${T.iata})`,
+        `<strong>No bag collection needed</strong> at ${T.iata}. Move to the international departure zone.`) +
+      b('','🛂','Immigration',
+        `Passenger clears outbound Indian immigration at <strong>${T.iata}</strong>. Confirm a valid visa for ${D.country}.`);
+  }
+
+  // ── D → I → I  (India origin, intl transit, intl destination — e.g. HYD→DXB→LHR) ──
+  else if (ct==='DII') {
+    body.innerHTML =
+      b('','🏷️','Through Check-in — Active',
+        `Bags tagged to <strong>${D.city} (${D.iata})</strong>, subject to interline agreement at ${T.iata}.`) +
+      b('','✈️',`Transit — ${T.city} (${T.iata}) — Airside Only`,
+        `<strong>No bag collection at ${T.iata}.</strong> Passenger stays airside and changes planes. No Indian border procedures here.`) +
+      b('','🛂','Immigration',
+        `Outbound Indian immigration cleared at ${O.iata} before departure. Confirm visas for <strong>${T.country}</strong> and <strong>${D.country}</strong>.`);
+  }
+
+  // ── I → D → D  (intl origin, INDIAN TRANSIT = first port of entry, domestic destination — e.g. DXB→BOM→DEL) ──
+  else if (ct==='ID') {
+    body.innerHTML =
+      b('','🏷️','Through Check-in — Active',
+        `Bags are officially tagged to <strong>${D.city} (${D.iata})</strong>. Boarding passes for both legs issued at ${O.iata}.`) +
+      b('danger','🏛️',`Mandatory: Collect Bags & Clear Customs at ${T.city} (${T.iata})`,
+        `<strong>Indian Law — No Exceptions.</strong> ${T.iata} is the first port of entry into India. The passenger MUST collect their bag at the ${T.iata} carousel, clear Indian Customs with the bag, then drop it at the domestic re-check desk before boarding the flight to ${D.iata}.`,true) +
+      b('','🛂',`Indian Immigration — ${T.city} (${T.iata})`,
+        `Passport stamped at ${T.iata} inbound immigration before bag collection.`) +
+      b('warning','⏱️','Staff Alert — Time Critical',
+        `Allow a <strong>minimum of 2–3 hours</strong> at ${T.iata}: land → immigration → carousel → customs → domestic re-check → gate. Non-negotiable at DEL, BOM, BLR.`,false,true);
+  }
+
+  // ── I → I → D  (intl origin, INTL transit, Indian destination — e.g. DXB→SIN→BOM) ──
+  // Transit is AIRSIDE ONLY. Indian formalities happen on ARRIVAL at the final destination.
+  else if (ct==='IID') {
+    body.innerHTML =
+      b('','🏷️','Through Check-in — Active',
+        `Bags are tagged all the way to <strong>${D.city} (${D.iata})</strong>. Boarding passes for all legs issued at ${O.iata}.`) +
+      b('','✈️',`Transit — ${T.city} (${T.iata}) — Airside Only`,
+        `<strong>${T.iata} is an international transit. No bag collection, no immigration, no customs here.</strong> The passenger stays airside at ${T.iata} and changes planes only. Check if the passport nationality requires an airside transit visa for ${T.country}.`) +
+      b('','🛂',`Arrival at ${D.city} (${D.iata}) — First Entry into India`,
+        `Standard Indian inbound immigration and customs clearance happens <strong>on arrival at ${D.iata}</strong> as the journey's end. This is normal international arrival process — not an extraordinary connection step.`) +
+      b('warning','🇮🇳','India Arrival Note',
+        `Customs declaration at ${D.iata} is the standard arrival procedure for all international passengers landing in India. Bags are collected here as normal arrival — no special mid-trip re-check needed.`,false,true);
+  }
+
+  // ── I → I  (both legs international, transit may or may not be India) ──
+  else if (ct==='II') {
+    body.innerHTML =
+      b('','🏷️','Through Check-in — Active',
+        `Bags checked through to <strong>${D.city} (${D.iata})</strong>.`) +
+      b('','✈️',`Transit — ${T.city} (${T.iata})`,
+        tIN
+          ? `Transit is via an <strong>Indian airport airside zone.</strong> The passenger does not need to collect bags if they remain airside and do not formally enter India. Check transit visa requirements carefully.`
+          : `<strong>No bag collection needed.</strong> The passenger stays airside at ${T.iata} and bags transfer automatically.`) +
+      b('','🛂','Immigration & Customs',
+        `If remaining <strong>airside</strong> at ${T.iata}, no immigration or customs required. Check airside transit visa requirements for this passport nationality in ${T.country}.`);
+  }
+
+  // ── I → D → I  (enters India at transit, then exits — e.g. DXB→DEL→SIN) ──
+  else if (ct==='IDI') {
+    body.innerHTML =
+      b('','🏷️','Through Check-in',
+        `Bags may only be tagged to <strong>${T.iata}</strong>, not through to ${D.iata}. Verify at the check-in counter.`) +
+      b('danger','🏛️',`Entering India at ${T.city} (${T.iata})`,
+        `<strong>Passenger formally enters India at ${T.iata}.</strong> Must clear Indian inbound immigration, collect bags, and clear customs. Will then re-check bags for the onward flight to ${D.iata}.`,true) +
+      b('','🛂','Outbound Immigration',
+        `After transit formalities, passenger clears outbound Indian immigration at ${T.iata} before boarding to ${D.iata}. Confirm valid visa for ${D.country}.`);
+  }
+
+  // ── D → I → D  (rare: exits India, intl transit, returns to India) ──
+  else if (ct==='DID') {
+    body.innerHTML =
+      b('warning','⚠️','Unusual Routing — Handle Carefully',
+        `This journey exits India, transits internationally at ${T.iata}, then re-enters India at ${D.iata}. This is uncommon and requires thorough verification.`,false,true) +
+      b('','🛂','Immigration',
+        `Outbound Indian immigration at origin, possible transit visa for ${T.country}, and inbound Indian immigration at ${D.iata}.`) +
+      b('','🧳','Baggage',
+        `Through-check eligibility depends on interline agreements at ${T.iata}. Confirm eligibility at the check-in counter.`);
+  }
+
+  go('v3',3);
+}
+
+/* ── Box renderer ── */
+function b(style, ico, title, text, danger=false, warn=false) {
+  const cls = style==='danger'?'res-box danger':style==='warning'?'res-box warning':'res-box';
+  const hc  = danger?'dt':warn?'wt':'';
+  const pc  = danger?'dp':warn?'wp':'';
+  return `<div class="${cls}">
+    <div class="res-ico">${ico}</div>
+    <div class="res-body"><h4 class="${hc}">${title}</h4><p class="${pc}">${text}</p></div>
+  </div>`;
+}
+</script>
+</body>
+</html>
